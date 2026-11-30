@@ -1292,14 +1292,6 @@ components:
         Properties of the Creditor Agent, which provides information on the Financial Institution that holds the
         Creditor Account.
       additionalProperties: false
-    AEBankServiceInitiationRichAuthorizationRequests.AECreditorExternalAccountIdentificationCode:
-      type: string
-      enum:
-        - IBAN
-        - AccountNumber
-      description: >-
-        Name of the identification scheme, in a coded form as published in an external list. For international payments
-        TPP may use `IBAN`, but must use `AccountNumber` where a local scheme is used to identify the Creditor Account.
     AEBankServiceInitiationRichAuthorizationRequests.AECreditorIndicators:
       type: object
       properties:
@@ -1995,515 +1987,6 @@ components:
       description: |-
         Identification for the account assigned by the LFI based on the Account Scheme Name.
         This identification is known by the User account owner.
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditor:
-      type: object
-      required:
-        - CreditorAccount
-      properties:
-        CreditorAgent:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorAgentProperties'
-        Creditor:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorParty'
-        CreditorAccount:
-          $ref: >-
-            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorAccountProperties
-      description: >-
-        Identification elements for a Creditor for an international payment instruction. Please note that Confirmation
-        of Payee is **NOT** required or expected for International Payments, as non-domestic Creditor accounts are not
-        supported.
-      additionalProperties: false
-
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorParty:
-      oneOf:
-        - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalIndividualCreditor'
-        - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalOrganisationCreditor'
-      discriminator:
-        propertyName: IdentityType
-        mapping:
-          Individual: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalIndividualCreditor'
-          Organization: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalOrganisationCreditor'
-      description: >-
-        Party to which an amount of money is due, for an international payment. The Creditor is either an Individual
-        (natural person) or an Organization, selected by the `IdentityType` discriminator.
-
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorName:
-      type: object
-      properties:
-        en:
-          type: string
-          minLength: 1
-          maxLength: 70
-          description: English value of the Creditor name.
-        ar:
-          type: string
-          minLength: 1
-          maxLength: 70
-          description: Arabic value of the Creditor name.
-        ls:
-          type: string
-          minLength: 1
-          maxLength: 70
-          description: Local script value of the Creditor name.
-      description: The Creditor name, represented in English (`en`), Arabic (`ar`) and/or local script (`ls`).
-      additionalProperties: false
-
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorNameComponent:
-      type: object
-      properties:
-        en:
-          type: string
-          minLength: 1
-          maxLength: 35
-          description: English value of the name component.
-        ar:
-          type: string
-          minLength: 1
-          maxLength: 35
-          description: Arabic value of the name component.
-        ls:
-          type: string
-          minLength: 1
-          maxLength: 35
-          description: Local script value of the name component.
-      description: >-
-        A component of the Creditor's name (e.g. first, middle or last name), represented in English (`en`),
-        Arabic (`ar`) and/or local script (`ls`).
-      additionalProperties: false
-
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalIndividualCreditor:
-      type: object
-      required:
-        - IdentityType
-      properties:
-        IdentityType:
-          type: string
-          enum:
-            - Individual
-          description: Discriminator indicating the Creditor is an individual (natural person).
-        Name:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorName'
-        FirstName:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorNameComponent'
-        MiddleName:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorNameComponent'
-        LastName:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorNameComponent'
-        RelationshipToSender:
-          type: string
-          enum:
-            - Self
-            - Spouse
-            - Parent
-            - Child
-            - Sibling
-            - Relative
-            - Friend
-            - Dependent
-            - Employer
-            - Employee
-            - Business
-            - Other
-          description: The Creditor's relationship to the sender (Debtor).
-        DateOfBirth:
-          type: string
-          format: date
-          pattern: ^\d{4}-\d{2}-\d{2}$
-          description: The Creditor's date of birth, in YYYY-MM-DD format.
-        Occupation:
-          type: string
-          minLength: 1
-          maxLength: 70
-          description: The Creditor's occupation. Free-text, as values are driven by varying regulator requirements.
-        Nationality:
-          type: string
-          pattern: ^[A-Z]{2}$
-          description: The Creditor's nationality, as an ISO 3166-1 alpha-2 country code.
-        Gender:
-          type: string
-          enum:
-            - Male
-            - Female
-            - Other
-          description: The Creditor's gender.
-        CountryOfBirth:
-          type: string
-          pattern: ^[A-Z]{2}$
-          description: The Creditor's country of birth, as an ISO 3166-1 alpha-2 country code.
-        SourceOfIncome:
-          type: string
-          minLength: 1
-          maxLength: 256
-          description: The Creditor's source of income.
-        SourceOfFunds:
-          type: string
-          minLength: 1
-          maxLength: 256
-          description: >-
-            The Creditor's source of funds. Free-text; populated where Enhanced Due Diligence (e.g. by a
-            correspondent bank) requires further information about the transaction.
-        MobileNumber:
-          type: string
-          pattern: ^\+[1-9]\d{1,14}$
-          description: The Creditor's mobile number, in E.164 format.
-        Email:
-          type: string
-          pattern: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$
-          description: The Creditor's email address.
-        PostalAddress:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalAddress'
-        Evidence:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorEvidence'
-      description: Identification elements for an individual (natural person) international Creditor.
-      additionalProperties: false
-
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalOrganisationCreditor:
-      type: object
-      required:
-        - IdentityType
-      properties:
-        IdentityType:
-          type: string
-          enum:
-            - Organization
-          description: Discriminator indicating the Creditor is an organisation.
-        Name:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorName'
-        AnyBIC:
-          type: string
-          pattern: ^[A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?$
-          description: The organisation's Business Identifier Code (BIC), per ISO 9362.
-        LEI:
-          type: string
-          pattern: ^[A-Z0-9]{18}[0-9]{2}$
-          description: The organisation's Legal Entity Identifier (LEI), per ISO 17442.
-        Identification:
-          type: string
-          minLength: 1
-          maxLength: 35
-          description: >-
-            Other organisation identifier, used in the edge cases where neither `AnyBIC` nor `LEI` is available.
-            The identification scheme is given in `SchemeName`.
-        SchemeName:
-          type: string
-          minLength: 1
-          maxLength: 35
-          description: >-
-            Name of the identification scheme used for `Identification` (e.g. TradeLicence, TaxID, DUNS). Free-text,
-            as there is no definitive scheme list for these edge cases.
-        MobileNumber:
-          type: string
-          pattern: ^\+[1-9]\d{1,14}$
-          description: The Creditor's mobile number, in E.164 format.
-        Email:
-          type: string
-          pattern: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$
-          description: The Creditor's email address.
-        PostalAddress:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalAddress'
-      description: Identification elements for an organisation international Creditor.
-      additionalProperties: false
-
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorEvidence:
-      type: array
-      minItems: 1
-      description: >-
-        Identity documents evidencing the Creditor's identity. Applicable to individual Creditors.
-      items:
-        type: object
-        properties:
-          Type:
-            type: string
-            enum:
-              - Passport
-              - DrivingPermit
-              - IdCard
-              - ResidencePermit
-            description: The type of identity document.
-          DocumentNumber:
-            type: string
-            minLength: 1
-            maxLength: 35
-            description: The document number.
-          PersonalNumber:
-            type: string
-            minLength: 1
-            maxLength: 35
-            description: A personal number contained in the document.
-          SerialNumber:
-            type: string
-            minLength: 1
-            maxLength: 35
-            description: A serial number contained in the document.
-          CalendarType:
-            type: string
-            enum:
-              - IslamicCalendar
-              - GregorianCalendar
-            description: The calendar used for the document's issuance and expiry dates.
-          DateOfIssuance:
-            type: string
-            format: date
-            pattern: ^\d{4}-\d{2}-\d{2}$
-            description: The date the document was issued, in YYYY-MM-DD format.
-          DateOfExpiry:
-            type: string
-            format: date
-            pattern: ^\d{4}-\d{2}-\d{2}$
-            description: The date the document expires, in YYYY-MM-DD format.
-          Issuer:
-            type: object
-            required:
-              - Name
-              - CountryCode
-              - Jurisdiction
-            properties:
-              Name:
-                type: string
-                minLength: 1
-                maxLength: 140
-                description: Name of the authority that issued the document.
-              CountryCode:
-                type: string
-                pattern: ^[A-Z]{2}$
-                description: Country that issued the document, as an ISO 3166-1 alpha-2 country code.
-              Jurisdiction:
-                type: string
-                minLength: 1
-                maxLength: 140
-                description: The jurisdiction under which the document was issued.
-            description: >-
-              The authority that issued the document. When the `Issuer` object is present, `Name`, `CountryCode` and
-              `Jurisdiction` are mandatory.
-            additionalProperties: false
-        additionalProperties: false
-
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorAgentProperties:
-      type: object
-      required:
-        - SchemeName
-        - Identification
-      properties:
-        SchemeName:
-          type: string
-          description: >
-            The identification scheme for uniquely identifying the Agent.
-
-            * BICFI: The BIC/SWIFT Code
-
-            * Other: Identifier based on non-SWIFT payment system or local market scheme.
-          enum:
-            - BICFI
-            - Other
-        Identification:
-          description: Identifier that can be the BIC/SWIFT code or target payment scheme identifier.
-          type: string
-        Name:
-          description: Name by which an agent is known and which is usually used to identify that agent.
-          type: string
-          minLength: 1
-          maxLength: 140
-        PostalAddress:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalAddress'
-        Branch:
-          type: object
-          required:
-            - Identification
-          properties:
-            Identification:
-              type: string
-              minLength: 1
-              maxLength: 35
-              description: Identification of the specific branch of the financial institution.
-            Name:
-              type: string
-              minLength: 1
-              maxLength: 140
-              description: Name of the specific branch of the financial institution.
-          description: >-
-            The specific branch of the financial institution that holds the Creditor Account. When the `Branch`
-            object is present, `Identification` is mandatory.
-          additionalProperties: false
-      description: >-
-        Properties of the Creditor Agent for an international payment, which provides information on the Financial
-        Institution that holds the Creditor Account.
-      additionalProperties: false
-
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalAddress:
-      description: >-
-        One-or-more addresses related to an international Creditor or Creditor Agent, based on the ISO 20022
-        `PostalAddress27` definition and extended for SWIFT SR2026.
-      type: array
-      minItems: 1
-      items:
-        type: object
-        required:
-          - AddressType
-          - AddressLine
-          - TownName
-          - Country
-        properties:
-          AddressType:
-            description: The type of address.
-            type: string
-            enum:
-              - Billing
-              - Business
-              - Correspondence
-              - DeliveryTo
-              - MailTo
-              - POBox
-              - Postal
-              - Permanent
-              - Residential
-              - Statement
-              - Other
-          Department:
-            description: Identification of a division of a large organisation or building.
-            type: string
-            minLength: 1
-            maxLength: 70
-          SubDepartment:
-            description: Identification of a sub-division of a large organisation or building.
-            type: string
-            minLength: 1
-            maxLength: 70
-          AddressLine:
-            description: >-
-              Information that locates and identifies a specific address for a transaction entry, that is presented in
-              free format text.
-            type: array
-            minItems: 1
-            maxItems: 7
-            items:
-              type: string
-              minLength: 1
-              maxLength: 70
-          BuildingNumber:
-            description: The unit, apartment, or villa number within a building or community
-            type: string
-            minLength: 1
-            maxLength: 16
-          Room:
-            description: Building room number.
-            type: string
-            minLength: 1
-            maxLength: 16
-          BuildingName:
-            description: Name of the building or house.
-            type: string
-            minLength: 1
-            maxLength: 140
-          Floor:
-            description: Floor or storey within a building.
-            type: string
-            minLength: 1
-            maxLength: 70
-          PostBox:
-            description: The P.O. Box number assigned to the recipient for mail delivery.
-            type: string
-            minLength: 1
-            maxLength: 16
-          PostCode:
-            description: Identifier consisting of a group of letters and/or numbers added to a postal address.
-            type: string
-            minLength: 1
-            maxLength: 16
-          StreetName:
-            description: The name of the street or road where the property is located.
-            type: string
-            minLength: 1
-            maxLength: 140
-          TownLocationName:
-            description: Specific location name within the town.
-            type: string
-            minLength: 1
-            maxLength: 70
-          TownName:
-            description: Name of a built-up area, such as a town or city.
-            type: string
-            minLength: 1
-            maxLength: 70
-          DistrictName:
-            description: The district, community, or neighbourhood where the property is located.
-            type: string
-            minLength: 1
-            maxLength: 140
-          CountrySubDivision:
-            description: Country subdivision, such as state or province. Where the address is in the UAE this is the
-              Emirate where the address is registered.
-            anyOf:
-              - type: string
-                enum:
-                - AbuDhabi
-                - Ajman
-                - Dubai
-                - Fujairah
-                - RasAlKhaimah
-                - Sharjah
-                - UmmAlQuwain
-              - type: string
-          Country:
-            description: The country associated with the address, represented using the ISO 3166-1 alpha-2 country code.
-            type: string
-            pattern: ^[A-Z]{2}$
-        additionalProperties: false
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorAccountProperties:
-      type: object
-      required:
-        - SchemeName
-        - Identification
-        - Name
-      properties:
-        SchemeName:
-          $ref: >-
-            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AECreditorExternalAccountIdentificationCode
-        Identification:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEIdentification'
-        Name:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEName'
-        TradingName:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AETradingName'
-        Type:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AECreditorAccountTypeCodes'
-        AccountType:
-          type: string
-          enum:
-            - Savings
-            - Current
-            - Checking
-            - Prepaid
-          description: >-
-            The type of the Creditor account. This is distinct from `Type`, which classifies the payee segment
-            (e.g. Individual, Merchant).
-      description: Unambiguous identification of the account of the creditor to which a credit entry will be posted.
-      additionalProperties: false
-    AEBankServiceInitiationRichAuthorizationRequests.AEInternationalPaymentPII:
-      type: object
-      properties:
-        Initiation:
-          type: object
-          properties:
-            DebtorAccount:
-              $ref: >-
-                #/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEBankServiceInitiationDebtorAccountProperties
-            Creditor:
-              type: array
-              items:
-                $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditor'
-              minItems: 1
-              description: >-
-                List of Creditors for an international payment consent. Please note that the `ConfirmationOfPayee`
-                property is **excluded** from this object as Confirmation of Payee is not expected for international
-                payments.
-          description: >-
-            The Initiation payload is sent by the initiating party to the LFI. It is used to request movement of funds
-            from the Debtor Account to a Creditor for one-or-more international payments.
-          additionalProperties: false
-        Risk:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AERisk'
-      description: Elements of Personal Identifiable Information for an International Payment.
-      additionalProperties: false
-      title: International Payment PII Schema Object
     AEBankServiceInitiationRichAuthorizationRequests.AEIsCreditorPrePopulated:
       type: boolean
       description: Is Creditor populated
@@ -2787,11 +2270,13 @@ components:
     AEBankServiceInitiationRichAuthorizationRequestsV21.AEBankServiceInitiationConsentProperties:
       oneOf:
         - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV21.AEBankServiceInitiationDomesticPaymentConsentProperties'
+        - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEBankServiceInitiationInternationalPaymentConsentProperties'
         - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV21.AEBankServiceInitiationBulkBatchPaymentConsentProperties'
       description: >-
-        Properties of a Bank Service Initiation consent. The consent takes exactly one of two shapes, identified by its
-        structure alone: a Domestic Payments consent, or a Bulk and Batch consent, whose
-        `ControlParameters.ConsentSchedule` carries `BulkBatchPayment`.
+        Properties of a Bank Service Initiation consent. The consent takes exactly one of three shapes, identified by
+        its structure alone: a Domestic Payments consent; an International Payments consent, which alone carries
+        `DestinationCountry` and `Purpose`; or a Bulk and Batch consent, whose `ControlParameters.ConsentSchedule`
+        carries `BulkBatchPayment`.
     AEBankServiceInitiationRichAuthorizationRequestsV21.AEBankServiceInitiationBulkBatchPaymentConsentProperties:
       title: Bulk and Batch
       type: object
@@ -2909,7 +2394,8 @@ components:
           $ref: '#/components/schemas/AEOnBehalfOf'
       description: >-
         A Domestic Payment consent: a Single Payment, Multi-Payment or Combined Payment. `CurrencyRequest` does not
-        apply, and its PII decodes to `AEDomesticPaymentPII` only.
+        apply, and its PII decodes to `AEDomesticPaymentPII` only. A payment to an account held outside the UAE, or in
+        a currency other than AED, uses an International Payments consent.
       additionalProperties: false
     AEBankServiceInitiationRichAuthorizationRequestsV21.AEBankServiceInitiationControlParametersProperties:
       type: object
@@ -2957,6 +2443,906 @@ components:
         Control Parameters for a Bulk/Batch Payment consent. `IsDelegatedAuthentication` does not apply, and the
         Consent Schedule carries only `BulkBatchPayment`.
       additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEBankServiceInitiationInternationalPaymentConsentProperties:
+      title: International Payments
+      type: object
+      required:
+        - PersonalIdentifiableInformation
+        - ControlParameters
+        - ConsentId
+        - ExpirationDateTime
+        - DestinationCountry
+        - Purpose
+      properties:
+        PersonalIdentifiableInformation:
+          anyOf:
+            - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPaymentPII'
+            - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEJWEPaymentPII'
+          description: >-
+            Personal Identifiable Information, represented in both decoded and encoded form using an `anyOf`. It
+            identifies the Creditor, the Creditor Account and the Creditor Agent, and carries the Risk block.
+
+
+            Implementers **MUST** adhere to the `AEInternationalPaymentPII` Schema Object when creating the object to be
+            signed and encrypted through a JWS and JWE.
+
+
+            The encrypted form of the object is provided by the `AEJWEPaymentPII` Schema Object, which **MUST** be used
+            when invoking the PAR operation.
+        ControlParameters:
+          allOf:
+            - $ref: >-
+                #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPaymentControlParameters
+          description: Control Parameters set the payment schedule of the consent.
+        ConsentId:
+          $ref: '#/components/schemas/AEConsentId'
+        BaseConsentId:
+          $ref: '#/components/schemas/AEBaseConsentId'
+        IsSingleAuthorization:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.IsSingleAuthorization'
+        AuthorizationExpirationDateTime:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AuthorizationExpirationDateTime'
+        ExpirationDateTime:
+          allOf:
+            - $ref: '#/components/schemas/AEDateTime'
+            - description: Specified date and time the consent will expire.
+        Permissions:
+          type: array
+          items:
+            $ref: >-
+              #/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEBankServiceInitiationConsentPermissionCodes
+          description: >-
+            Specifies the permitted Bank Data Sharing permissions, which is the data clusters being consented by the
+            User, and requested for authorization with the LFI. Allows TPPs to check the User balance at the payment
+            account.
+        DestinationCountry:
+          allOf:
+            - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AECountryCode'
+          description: >-
+            The country of the Creditor Agent, where the Creditor Account is held. It is carried outside the encrypted
+            PII so that the API Hub can record the corridor of each payment without access to the Creditor's details.
+
+
+            It is `AE` only for a payment in a currency other than AED to an account held in the UAE. A payment in AED
+            to an account held in the UAE is a Domestic Payment: the API Hub **MUST** reject at `POST /par` an
+            International Payment consent whose `DestinationCountry` is `AE` and whose `InstructedAmount.Currency` is
+            `AED`. Where `CreditorAgent.BICFI` is provided, `DestinationCountry` **SHOULD** equal the country code of
+            that BIC (its fifth and sixth characters).
+        ChargeBearer:
+          allOf:
+            - $ref: '#/components/schemas/AEBankServiceInitiation.AEChargeBearerType1Code'
+          default: BorneByDebtor
+          description: >-
+            Which party bears the charges of the payment chain, as agreed by the User with the TPP. Absent,
+            `BorneByDebtor` applies: it is the only value under which the amount the User agreed is credited to the
+            Creditor in full, which is the full-value delivery the Swift Payments Scheme commits to. The values
+            correspond to the ISO 20022 `ChargeBearerType1Code` values and to field 71A of a Swift MT103:
+
+            * `BorneByDebtor` (`DEBT`, MT `OUR`): the User bears every charge, and the full amount transferred is to be credited to the Creditor.
+
+            * `BorneByCreditor` (`CRED`, MT `BEN`): the Creditor bears every charge, including the LFI's, which are deducted from the amount transferred.
+
+            * `Shared` (`SHAR`, MT `SHA`): the User bears the LFI's charges, and the Creditor bears the charges of every agent after the LFI.
+
+
+            The LFI **MUST** present its charges, and the effect of `ChargeBearer` on the amount the Creditor receives,
+            during authorization. Under `BorneByDebtor` an intermediary agent can still deduct a charge in some
+            corridors; the LFI **SHOULD** tell the User where it cannot guarantee that the full amount is credited.
+        InstructionPriority:
+          allOf:
+            - $ref: '#/components/schemas/AEBankServiceInitiation.AEInstructionPriority'
+          description: >-
+            The urgency the User asks the LFI to apply, as the ISO 20022 `InstructionPriority` (`Normal` is `NORM`,
+            `Urgent` is `HIGH`). Absent, `Normal` applies. An LFI that does not offer urgent processing **MAY** reject
+            the consent, and an LFI that charges for it **MUST** present the charge during authorization.
+        Purpose:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPaymentPurpose'
+        RegulatoryReporting:
+          type: array
+          items:
+            $ref: >-
+              #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalRegulatoryReporting
+          minItems: 1
+          maxItems: 10
+          description: >-
+            Regulatory reporting information that the payment message **MUST** carry for an authority of the Debtor's or
+            the Creditor's country, beyond the purpose codes in `Purpose`. The destination country's purpose code is
+            carried in `Purpose.DestinationPurposeCode`, not here. Up to ten entries, as ISO 20022 allows.
+        RemittanceInformation:
+          $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalRemittanceInformation
+        SponsoredTPPInformation:
+          $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEBankServiceInitiationSponsoredTPPInformation
+        OnBehalfOf:
+          $ref: '#/components/schemas/AEOnBehalfOf'
+      description: >-
+        An International Payment consent: a payment to a single Creditor whose account is held by a Creditor Agent
+        outside the UAE, or held in the UAE in a currency other than AED, which the LFI executes over Swift or another
+        channel the corridor offers. The consent is a Single Instant Payment, set in
+        `ControlParameters.ConsentSchedule.SinglePayment`.
+
+
+        It differs from a Domestic Payment consent as follows:
+
+        * The amount is the amount the Creditor is paid, in the currency of transfer (ISO 20022 `InstructedAmount`), with exactly as many decimal places as the currency has in ISO 4217. The LFI presents the amount it will debit, at its exchange rate and with any charges the User bears, during authorization.
+
+        * The Creditor is identified as Swift CBPR+ requires: a structured or hybrid postal address, and a Creditor Agent identified by BIC or by clearing code.
+
+        * `DestinationCountry` and `Purpose` are mandatory, and identify the consent as an International Payment consent within the `oneOf`.
+
+        * The Debtor is identified by its account alone. The LFI populates the Debtor's name, address and identification in the payment message from its own customer records, as FATF Recommendation 16 requires of the ordering institution.
+
+
+        `IsDelegatedAuthentication`, `PaymentPurposeCode`, `DebtorReference` and `CreditorReference` do not apply.
+        Confirmation of Payee is not available for International Payments.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPaymentControlParameters:
+      type: object
+      required:
+        - ConsentSchedule
+      properties:
+        ConsentSchedule:
+          type: object
+          required:
+            - SinglePayment
+          properties:
+            SinglePayment:
+              $ref: >-
+                #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalSinglePayment
+          description: >-
+            The payment schedule of an International Payment consent, which carries only `SinglePayment`: a Single
+            Instant Payment.
+          additionalProperties: false
+      description: >-
+        Control Parameters for an International Payment consent. `IsDelegatedAuthentication` does not apply.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalSinglePayment:
+      type: object
+      required:
+        - Type
+        - Amount
+      properties:
+        Type:
+          type: string
+          enum:
+            - SingleInstantPayment
+          description: The Payment Type
+        Amount:
+          $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalInstructedAmount
+        ExchangeRateInformation:
+          $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalExchangeRateInformation
+      description: >-
+        A Single Instant Payment: a single International Payment, which the LFI initiates immediately after the User
+        authorizes the consent. Unlike a domestic Single Instant Payment it is not settled in real time: the time to
+        credit depends on the corridor, the Creditor Agent and any intermediary agents.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalInstructedAmount:
+      type: object
+      required:
+        - Amount
+        - Currency
+      properties:
+        Amount:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalAmount'
+        Currency:
+          allOf:
+            - $ref: '#/components/schemas/AEStandardModels.AEActiveOrHistoricCurrencyCode'
+          description: The currency of transfer, in which the Creditor is paid.
+      description: >-
+        The amount the User has agreed to pay the Creditor, in the currency of transfer (ISO 20022 `InstructedAmount`)
+        — for example an invoice for INR 250000.00. The User fixes the amount the Creditor is paid, not the amount
+        debited: the LFI converts it at its exchange rate, and **MUST** present the amount it will debit, including any
+        charges the User bears, during authorization. Under the default `ChargeBearer` of `BorneByDebtor` this is the
+        amount credited to the Creditor; charges the Creditor bears under `Shared` or `BorneByCreditor` are deducted
+        from it before it is credited.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalAmount:
+      type: string
+      pattern: ^(\d{1,14}|\d{1,12}\.\d{2}|\d{1,11}\.\d{3})$
+      description: >-
+        A monetary amount with exactly as many decimal places as the minor unit of its currency in ISO 4217 — none for
+        JPY and KRW, two for USD and INR, three for KWD, BHD and OMR — and at most 14 digits in total, as Swift CBPR+
+        allows. It **MUST** be greater than zero. The API Hub validates the number of decimal places against the ISO
+        4217 minor unit of the currency.
+      example: '250000.00'
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalExchangeRateInformation:
+      oneOf:
+        - $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalAgreedExchangeRate
+        - $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalIndicativeExchangeRate
+      discriminator:
+        propertyName: RateType
+        mapping:
+          Agreed: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalAgreedExchangeRate
+          Indicative: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalIndicativeExchangeRate
+      description: >-
+        The exchange rate of a Single Payment, either agreed with the LFI or shown to the User by the TPP, selected by
+        `RateType`. Absent, the LFI applies its own rate at execution, and **MUST** present that rate during
+        authorization.
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalAgreedExchangeRate:
+      type: object
+      required:
+        - RateType
+        - ContractIdentification
+      properties:
+        RateType:
+          type: string
+          enum:
+            - Agreed
+          description: Identifies a rate the LFI has committed to.
+        ContractIdentification:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: >-
+            The reference of a foreign exchange contract the User booked with the LFI, for example with the LFI's
+            treasury desk (ISO 20022 `ContractIdentification`).
+      description: >-
+        A rate the LFI has committed to, identified by a booked FX contract. The LFI **MUST** execute the payment at
+        that rate, and **MUST** fail the authorization where the contract has expired, has already been used, or does
+        not match the currency pair and amount of the payment.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalIndicativeExchangeRate:
+      type: object
+      required:
+        - RateType
+        - UnitCurrency
+        - QuotedCurrency
+        - ExchangeRate
+      properties:
+        RateType:
+          type: string
+          enum:
+            - Indicative
+          description: Identifies an estimated rate that does not bind the LFI.
+        UnitCurrency:
+          allOf:
+            - $ref: '#/components/schemas/AEStandardModels.AEActiveOrHistoricCurrencyCode'
+          description: >-
+            The currency in which the rate is expressed: in 1 AED = 22.654321098 INR, the unit currency is AED.
+        QuotedCurrency:
+          allOf:
+            - $ref: '#/components/schemas/AEStandardModels.AEActiveOrHistoricCurrencyCode'
+          description: >-
+            The currency into which `UnitCurrency` is converted: in 1 AED = 22.654321098 INR, the quoted currency is
+            INR. `UnitCurrency` and `QuotedCurrency` **MUST** be the two currencies of the payment.
+        ExchangeRate:
+          type: string
+          pattern: ^\d{1,11}(\.\d{1,10})?$
+          description: >-
+            The number of units of `QuotedCurrency` bought with one unit of `UnitCurrency`, for example `22.654321098`.
+            It **MUST** be greater than zero.
+
+
+            The rate is a decimal string with at most 10 decimal places, so that it is carried exactly as the LFI holds
+            it — the same format as `CurrencyExchange.ExchangeRate` on `GET /accounts/{AccountId}/transactions`.
+          example: '22.654321098'
+      description: >-
+        An estimated rate that the TPP showed the User when the consent was agreed. It does not bind the LFI, which
+        applies its own rate at execution; the LFI **MUST** present the rate it will apply, and the resulting amounts
+        debited and transferred, during authorization.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPaymentPurpose:
+      type: object
+      required:
+        - PurposeOfPaymentCode
+      properties:
+        PurposeOfPaymentCode:
+          type: string
+          pattern: ^[A-Z]{3}$
+          description: >-
+            The purpose of the payment in the sending country, as a code from the Central Bank of the UAE Purpose of
+            Payment code list that UAE financial institutions apply to cross-border payments.
+        DestinationPurposeCode:
+          type: string
+          minLength: 1
+          maxLength: 10
+          pattern: ^[A-Za-z0-9 \/?:().,'+-]+$
+          description: >-
+            The purpose of the payment in the destination country (`DestinationCountry`), as a code from that country's
+            own list — for example a Reserve Bank of India purpose code such as `P1301` for a payment to India. At most
+            10 characters, as ISO 20022 `RegulatoryReporting` allows for a reporting code.
+
+
+            It is **required only where the destination country requires** a purpose code on incoming payments, and
+            **MAY** be omitted otherwise. The LFI validates it: the LFI **MUST** reject the consent during authorization
+            where the destination country requires a purpose code and `DestinationPurposeCode` is absent or is not a
+            code of that country's list. The LFI carries the code in the payment message where the market practice of
+            the corridor requires it.
+        ExternalPurposeCode:
+          type: string
+          pattern: ^[A-Z0-9]{4}$
+          description: >-
+            The purpose of the payment as an ISO 20022 `ExternalPurpose1Code` — for example `SALA` for salary or `SUPP`
+            for a supplier payment — which the LFI forwards in the payment message to the agents in the chain and the
+            Creditor Agent.
+        Description:
+          type: string
+          minLength: 1
+          maxLength: 140
+          pattern: ^[A-Za-z0-9 \/?:().,'+-]+$
+          description: >-
+            The purpose in the User's words, for example the goods or services paid for. Agents in the chain request it
+            for due diligence where a code alone is insufficient, typically for trade or high-value payments. Limited to
+            the Swift `x` character set.
+      description: >-
+        The purpose of the payment, at both ends: the CBUAE code for the sending country is mandatory, and the
+        destination country's code is required only where that country requires one. The ISO 20022 code and the
+        description travel with the payment, so that agents and the Creditor Agent can screen it without holding the
+        payment to ask.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalRegulatoryReporting:
+      type: object
+      required:
+        - DebitCreditReportingIndicator
+        - AuthorityCountry
+        - Code
+      properties:
+        DebitCreditReportingIndicator:
+          type: string
+          enum:
+            - Debit
+            - Credit
+            - Both
+          description: >-
+            Whether the information is for an authority on the debit side (the Debtor's country), the credit side (the
+            Creditor's country) or both — the ISO 20022 `DEBT`, `CRED` and `BOTH` values.
+        AuthorityName:
+          type: string
+          minLength: 1
+          maxLength: 140
+          description: The name of the authority that requires the information.
+        AuthorityCountry:
+          allOf:
+            - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AECountryCode'
+          description: The country of the authority that requires the information.
+        Code:
+          type: string
+          minLength: 1
+          maxLength: 10
+          description: The reporting code the authority requires.
+        Information:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: Additional information the authority requires alongside `Code`.
+      description: One regulatory reporting entry, as ISO 20022 `RegulatoryReporting`.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalRemittanceInformation:
+      type: object
+      properties:
+        Unstructured:
+          type: string
+          minLength: 1
+          maxLength: 140
+          pattern: ^[A-Za-z0-9 \/?:().,'+-]+$
+          description: >-
+            Free-text information for the Creditor, such as an invoice number, carried as a single ISO 20022
+            `Unstructured` line. Limited to the Swift `x` character set, so that it reaches the Creditor unaltered
+            through every agent in the chain.
+        CreditorReference:
+          type: string
+          pattern: ^RF[0-9]{2}[A-Za-z0-9]{1,21}$
+          description: >-
+            A structured reference issued by the Creditor in the ISO 11649 `RF` format, carried as ISO 20022
+            `CreditorReferenceInformation`.
+      minProperties: 1
+      description: >-
+        Information that lets the Creditor reconcile the payment, carried to the Creditor in the payment message as ISO
+        20022 `RemittanceInformation`.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPaymentPII:
+      title: International Payment PII Schema Object
+      type: object
+      required:
+        - Initiation
+      properties:
+        Initiation:
+          type: object
+          required:
+            - Creditor
+            - CreditorAccount
+            - CreditorAgent
+          properties:
+            DebtorAccount:
+              $ref: >-
+                #/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEBankServiceInitiationDebtorAccountProperties
+            Creditor:
+              $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalCreditor'
+            CreditorAccount:
+              $ref: >-
+                #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalCreditorAccount
+            CreditorAgent:
+              $ref: >-
+                #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalCreditorAgent
+            IntermediaryAgent:
+              $ref: >-
+                #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalIntermediaryAgent
+          description: >-
+            The parties and accounts of the payment, in the ISO 20022 credit transfer structure. An International
+            Payment consent pays a single Creditor, so each is a single object rather than the list a Domestic Payment
+            consent carries.
+
+
+            The Debtor is identified by `DebtorAccount` alone, which is omitted where the User selects the account at
+            the LFI. The LFI populates the Debtor's name, address and identification in the payment message from its own
+            customer records, as FATF Recommendation 16 requires of the ordering institution.
+          additionalProperties: false
+        Risk:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AERisk'
+      description: >-
+        Elements of Personal Identifiable Information for an International Payment. The Risk block is the one every
+        single-Creditor payment carries, so that the risk factors the TPP sends are interpreted alike; its Confirmation
+        of Payee indicator, `CreditorIndicators.IsCreditorConfirmed`, does not apply.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalCreditor:
+      oneOf:
+        - $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalIndividualCreditor
+        - $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalOrganisationCreditor
+      discriminator:
+        propertyName: PartyType
+        mapping:
+          Individual: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalIndividualCreditor
+          Organisation: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalOrganisationCreditor
+      description: >-
+        The Creditor, as an ISO 20022 party: an individual or an organisation, selected by `PartyType`. The LFI and
+        every agent in the chain screen the Creditor's name, address and country against sanctions lists, so the TPP
+        **SHOULD** identify the Creditor as completely as it can; an incomplete or ambiguous party is a common reason
+        for a cross-border payment to be held or returned.
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalIndividualCreditor:
+      type: object
+      required:
+        - PartyType
+        - Name
+        - PostalAddress
+      properties:
+        PartyType:
+          type: string
+          enum:
+            - Individual
+          description: Identifies the Creditor as an individual (natural person).
+        Name:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPartyName'
+        LocalScriptName:
+          $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalLocalScriptName
+        PostalAddress:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPostalAddress'
+        CountryOfResidence:
+          allOf:
+            - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AECountryCode'
+          description: The country in which the Creditor resides, where it differs from the country of `PostalAddress`.
+        DateAndPlaceOfBirth:
+          $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalDateAndPlaceOfBirth
+        Identification:
+          type: array
+          items:
+            $ref: >-
+              #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPersonIdentification
+          minItems: 1
+          description: >-
+            Identification numbers of the Creditor, where the destination market or an agent in the chain requires them.
+        ContactDetails:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalContactDetails'
+        RelationshipToDebtor:
+          type: string
+          enum:
+            - Self
+            - Spouse
+            - Parent
+            - Child
+            - Sibling
+            - OtherRelative
+            - Friend
+            - Employer
+            - Employee
+            - Other
+          description: >-
+            The Creditor's relationship to the User, where `Self` is an account the User holds abroad. Remittance
+            corridors commonly require it, and agents use it to assess the purpose of the payment.
+      description: An individual Creditor, as an ISO 20022 party with `PrivateIdentification`.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalOrganisationCreditor:
+      type: object
+      required:
+        - PartyType
+        - Name
+        - PostalAddress
+      properties:
+        PartyType:
+          type: string
+          enum:
+            - Organisation
+          description: Identifies the Creditor as an organisation.
+        Name:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPartyName'
+        LocalScriptName:
+          $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalLocalScriptName
+        PostalAddress:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPostalAddress'
+        AnyBIC:
+          type: string
+          pattern: ^[A-Z0-9]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$
+          description: The organisation's own Business Identifier Code (ISO 9362), where it has one — not the BIC of its bank.
+        LEI:
+          type: string
+          pattern: ^[A-Z0-9]{18}[0-9]{2}$
+          description: The organisation's Legal Entity Identifier (ISO 17442).
+        Identification:
+          type: array
+          items:
+            $ref: >-
+              #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalOrganisationIdentification
+          minItems: 1
+          description: Other identification numbers of the organisation, such as its registration or tax number.
+        ContactDetails:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalContactDetails'
+      description: An organisation Creditor, as an ISO 20022 party with `OrganisationIdentification`.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPartyName:
+      type: string
+      minLength: 1
+      maxLength: 140
+      description: >-
+        The party's full name in Latin script, as its bank holds it (ISO 20022 `Name`). A name in another script
+        **MUST** be transliterated, and the original **MAY** be given in `LocalScriptName`. It **MUST** use only
+        characters that Swift CBPR+ permits.
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalLocalScriptName:
+      type: string
+      minLength: 1
+      maxLength: 140
+      description: >-
+        The party's name in the script of its country, for example in Chinese characters, where the Creditor Agent or
+        the destination clearing system requires it to apply the credit.
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalDateAndPlaceOfBirth:
+      type: object
+      required:
+        - BirthDate
+        - CityOfBirth
+        - CountryOfBirth
+      properties:
+        BirthDate:
+          type: string
+          format: date
+          description: The date of birth, in ISO 8601 date format.
+        ProvinceOfBirth:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The province or state of birth.
+        CityOfBirth:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The city of birth.
+        CountryOfBirth:
+          allOf:
+            - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AECountryCode'
+          description: The country of birth.
+      description: The date and place of birth of an individual, as ISO 20022 `DateAndPlaceOfBirth`.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPersonIdentification:
+      type: object
+      required:
+        - Identification
+        - SchemeName
+      properties:
+        Identification:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The identification number.
+        SchemeName:
+          type: string
+          enum:
+            - NationalIdentityNumber
+            - PassportNumber
+            - AlienRegistrationNumber
+            - DriversLicenseNumber
+            - TaxIdentificationNumber
+            - SocialSecurityNumber
+            - CustomerIdentificationNumber
+            - EmployeeIdentificationNumber
+          description: >-
+            The scheme of `Identification`. The values correspond to the ISO 20022 `ExternalPersonIdentification1Code`
+            values `NIDN`, `CCPT`, `ARNU`, `DRLC`, `TXID`, `SOSE`, `CUST` and `EMPL`.
+        Issuer:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The authority or country that issued the identification.
+      description: An identification number of an individual, as ISO 20022 `GenericPersonIdentification`.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalOrganisationIdentification:
+      type: object
+      required:
+        - Identification
+        - SchemeName
+      properties:
+        Identification:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The identification number.
+        SchemeName:
+          type: string
+          enum:
+            - CertificateOfIncorporationNumber
+            - TaxIdentificationNumber
+            - CustomerNumber
+            - DunsNumber
+            - EmployerIdentificationNumber
+          description: >-
+            The scheme of `Identification`. The values correspond to the ISO 20022
+            `ExternalOrganisationIdentification1Code` values `CINC`, `TXID`, `CUST`, `DUNS` and `EMPL`.
+        Issuer:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The authority or country that issued the identification.
+      description: An identification number of an organisation, as ISO 20022 `GenericOrganisationIdentification`.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalContactDetails:
+      type: object
+      properties:
+        MobileNumber:
+          type: string
+          pattern: ^\+[1-9]\d{1,14}$
+          description: The mobile number, in E.164 format.
+        EmailAddress:
+          type: string
+          format: email
+          minLength: 3
+          maxLength: 254
+          description: The email address.
+      minProperties: 1
+      description: >-
+        Contact details of the party, which some destination markets require so that the Creditor Agent can notify the
+        Creditor of the credit.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPostalAddress:
+      type: object
+      required:
+        - TownName
+        - Country
+      properties:
+        AddressType:
+          type: string
+          enum:
+            - Postal
+            - POBox
+            - Residential
+            - Business
+            - MailTo
+            - DeliveryTo
+          description: >-
+            The type of address. The values correspond to the ISO 20022 `AddressType2Code` values `ADDR`, `PBOX`,
+            `HOME`, `BIZZ`, `MLTO` and `DLVY`.
+        CareOf:
+          type: string
+          minLength: 1
+          maxLength: 140
+          description: The party in whose care the address is held.
+        Department:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: A division of a large organisation or building.
+        SubDepartment:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: A sub-division of a large organisation or building.
+        StreetName:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: The name of the street or thoroughfare.
+        BuildingNumber:
+          type: string
+          minLength: 1
+          maxLength: 16
+          description: The number that identifies the position of the building on the street.
+        BuildingName:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The name of the building or house.
+        Floor:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: The floor or storey within the building.
+        UnitNumber:
+          type: string
+          minLength: 1
+          maxLength: 16
+          description: The number of the unit, apartment or office within the building.
+        Room:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: The room within the building.
+        PostBox:
+          type: string
+          minLength: 1
+          maxLength: 16
+          description: The post office box number.
+        PostCode:
+          type: string
+          minLength: 1
+          maxLength: 16
+          description: The postal code.
+        TownName:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The name of the town or city.
+        TownLocationName:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: A specific location within the town.
+        DistrictName:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The district within the town or country.
+        CountrySubDivision:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: A subdivision of the country, such as a state, province or emirate.
+        Country:
+          allOf:
+            - $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AECountryCode'
+          description: The country of the address.
+        AddressLine:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 70
+          minItems: 1
+          maxItems: 2
+          description: >-
+            Free-text address lines, for the part of an address that the structured elements cannot hold. At most two
+            lines, which **MUST NOT** repeat information given in a structured element.
+      description: >-
+        A postal address, as ISO 20022 `PostalAddress27` profiled by Swift CBPR+, which accepts only structured and
+        hybrid addresses: `TownName` and `Country` are always required, the remaining structured elements **SHOULD** be
+        provided wherever they are known, and at most two `AddressLine` entries may complete a hybrid address. Fully
+        unstructured addresses are not accepted.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalCreditorAccount:
+      type: object
+      properties:
+        IBAN:
+          type: string
+          pattern: ^[A-Z]{2}[0-9]{2}[A-Z0-9]{1,30}$
+          description: The International Bank Account Number (ISO 13616), in electronic format without spaces.
+        AccountNumber:
+          type: string
+          pattern: ^[A-Za-z0-9]{1,34}$
+          description: The account number in the format of the destination market, without spaces or separators.
+        Currency:
+          allOf:
+            - $ref: '#/components/schemas/AEStandardModels.AEActiveOrHistoricCurrencyCode'
+          description: The currency of the Creditor Account, where known.
+        Type:
+          type: string
+          enum:
+            - Current
+            - Savings
+          description: >-
+            The type of the Creditor Account, which some destination clearing systems require to apply the credit. The
+            values correspond to the ISO 20022 `ExternalCashAccountType1Code` values `CACC` and `SVGS`.
+      oneOf:
+        - title: IBAN
+          required:
+            - IBAN
+        - title: Account Number
+          required:
+            - AccountNumber
+      description: >-
+        The account of the Creditor, identified by exactly one of `IBAN` or `AccountNumber`. The IBAN **MUST** be used
+        wherever the destination country issues IBANs. Elsewhere the local account number is used, and where it does not
+        identify the Creditor Agent by itself, the Creditor Agent **MUST** be identified by its clearing code as well —
+        for example an IFSC in India or an ABA routing number in the United States.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalCreditorAgent:
+      type: object
+      properties:
+        BICFI:
+          type: string
+          pattern: ^[A-Z0-9]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$
+          description: The Business Identifier Code of the Creditor Agent (ISO 9362).
+        ClearingSystemMemberIdentification:
+          $ref: >-
+            #/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEClearingSystemMemberIdentification
+        LEI:
+          type: string
+          pattern: ^[A-Z0-9]{18}[0-9]{2}$
+          description: The Legal Entity Identifier of the Creditor Agent (ISO 17442).
+        Name:
+          type: string
+          minLength: 1
+          maxLength: 140
+          description: The name of the Creditor Agent.
+        PostalAddress:
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalPostalAddress'
+      anyOf:
+        - title: Identified by BIC
+          required:
+            - BICFI
+        - title: Identified by clearing code
+          required:
+            - ClearingSystemMemberIdentification
+            - Name
+            - PostalAddress
+      description: >-
+        The Creditor Agent: the financial institution that holds the Creditor Account, as ISO 20022
+        `FinancialInstitutionIdentification`. Swift CBPR+ requires it to be identified by its BIC or, where it has none,
+        by its clearing system member identification together with its name and postal address. Where both a BIC and a
+        clearing code are known, both **SHOULD** be provided, as some markets route the final credit on the clearing
+        code.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEClearingSystemMemberIdentification:
+      type: object
+      required:
+        - ClearingSystem
+        - MemberIdentification
+      properties:
+        ClearingSystem:
+          type: string
+          pattern: ^[A-Z]{5}$
+          description: >-
+            The clearing system, as an ISO 20022 `ExternalClearingSystemIdentification1Code` — for example `USABA`
+            (United States ABA routing number), `INFSC` (India IFSC), `GBDSC` (United Kingdom sort code), `AUBSB`
+            (Australia BSB), `CACPA` (Canada) or `CNAPS` (China).
+        MemberIdentification:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: The identification of the Creditor Agent in that clearing system.
+      description: The identification of a financial institution in a domestic clearing system.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AEInternationalIntermediaryAgent:
+      type: object
+      required:
+        - BICFI
+      properties:
+        BICFI:
+          type: string
+          pattern: ^[A-Z0-9]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$
+          description: The Business Identifier Code of the intermediary agent (ISO 9362).
+        Name:
+          type: string
+          minLength: 1
+          maxLength: 140
+          description: The name of the intermediary agent.
+      description: >-
+        An intermediary (correspondent) agent through which the payment is to be routed, where the Creditor's payment
+        instructions name one — common for USD payments to banks that hold their USD account with a correspondent. Omit
+        it otherwise: the LFI routes the payment through its own correspondents. An LFI that cannot route through the
+        named agent **MAY** reject the consent.
+      additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequestsV30.AECountryCode:
+      type: string
+      pattern: ^[A-Z]{2}$
+      description: A country, as an ISO 3166-1 alpha-2 code.
     AEBaseConsentId:
       type: string
       minLength: 1
