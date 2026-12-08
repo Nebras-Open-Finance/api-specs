@@ -45,6 +45,7 @@ Anything narrower than the folder scope is encoded inside the test file. Example
 - [standards/version-matches-folder.test.js](standards/version-matches-folder.test.js) covers only suffixed folders (`-draftN`, `-rcN`, `-errataN`), whose `info.version` is the folder name. Base folders are out of scope.
 - [standards/consent-urn-matches-folder.test.js](standards/consent-urn-matches-folder.test.js) checks only `uae-authorization-endpoints-openapi.yaml`, and only from `v2.1` — where the consent `type` became an enum — onward.
 - [api-hub/errata-uplift.test.js](api-hub/errata-uplift.test.js) and [ozone-connect/errata-uplift.test.js](ozone-connect/errata-uplift.test.js) skip files whose `info.version` doesn't match the `vX.Y.Z` patch scheme (pre-release versions, date-based versions).
+- [all/identifier-format-parity.test.js](all/identifier-format-parity.test.js) and [all/domestic-pii-parity.test.js](all/domestic-pii-parity.test.js) compare a value across standards, api-hub and ozone-connect, one `major.minor` line at a time, from `v2.1` onward only. `standardsLinesFrom()` in [helpers.js](helpers.js) pairs each Standards line with the api-hub / ozone-connect specs effective for it.
 
 ## Adding a test
 

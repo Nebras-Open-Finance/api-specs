@@ -156,6 +156,27 @@ function findEffectiveSpec(category, file, atParsed) {
   return candidate || null;
 }
 
+// Every `major.minor` line in dist/standards from `first` ({ major, minor })
+// onwards, ascending. Each line carries `at`, a version that sorts after every
+// revision of that line: pass it to `findEffectiveSpec` to get the newest copy of
+// a spec within the line — the highest errata once published, the highest draft /
+// rc while it is still being assembled, and the `vX.Y.x` folder for api-hub and
+// ozone-connect.
+function standardsLinesFrom(first) {
+  const lines = new Map();
+  for (const { parsed } of listVersionDirs('standards')) {
+    if (parsed.major < first.major || (parsed.major === first.major && parsed.minor < first.minor)) continue;
+    const label = `v${parsed.major}.${parsed.minor}`;
+    if (!lines.has(label)) {
+      lines.set(label, {
+        label,
+        at: { major: parsed.major, minor: parsed.minor, stage: STAGE.errata, revision: Infinity },
+      });
+    }
+  }
+  return [...lines.values()];
+}
+
 function relativeToRepo(filePath) {
   return path.relative(repoRoot, filePath);
 }
@@ -169,6 +190,7 @@ module.exports = {
   findEffectiveSpec,
   listVersionDirs,
   isPreReleaseLine,
+  standardsLinesFrom,
   parseVersion,
   compareVersions,
   versionLabel,

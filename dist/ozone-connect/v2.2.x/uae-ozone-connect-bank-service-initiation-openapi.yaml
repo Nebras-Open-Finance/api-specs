@@ -30,6 +30,50 @@ info:
     So, for example, `v2.0.1` indicates the first version of the Ozone Connect API description that implements the UAE
     standard version 2.0.
 
+    ### v2.2.10
+
+    * Aligned the identifier of a newly opened account (`AEAccountIdType` and
+      `AccountOpeningServiceInitiation.AEAccountIdType`) with the Standards `AccountId` format: `maxLength` rises from
+      40 to 100 and `pattern: ^[A-Za-z0-9_-]+$` is added. The Standards limit rises from 40 to 100 characters because
+      LFIs already issue longer identifiers; the pattern is the base64url alphabet, which keeps the value safe in a URL
+      path and in a comma-separated list.
+    * Aligned the payment identifiers with the Standards `AEPaymentId` and `AEBulkPaymentId` formats: `minLength: 1`,
+      `maxLength: 40` and `pattern: ^[A-Za-z0-9_-]+$`. For a payment this covers `data.id` in `AEPaymentIdResponse`,
+      `paymentId` in `AEFilePaymentInstructionResponse` and the `paymentId` path parameter; for a Bulk and Batch
+      Payment, `data.id` in `AEFilePaymentIdResponse` and the `bulkPaymentId` path parameter. The Standards already
+      limited the identifier to 40 characters, and the Hub passes the LFI's value to the TPP unchanged, so it must meet
+      the same limit. The pattern is the one the account identifier uses.
+
+    ### v2.2.9
+
+    * Added format validation to the Domestic Payment PII `Initiation`, matching the Standards. In the
+      `AEBankServiceInitiationRichAuthorizationRequests` namespace:
+
+      * `Identification` on the Debtor Account (`...AEBankServiceInitiationDebtorAccountProperties`) and the Creditor
+        Account (`...AEDomesticCreditorAccountProperties`) must be a UAE IBAN: `^AE[0-9]{21}$`.
+
+      * `Name.en` on the Debtor Account, `Name.en` and `TradingName.en` on the Creditor Account, and `Name` on the
+        Creditor (`...AECreditorProperties`) accept Latin letters, digits, space and `&'.,()/-` only:
+        `^[A-Za-z0-9 &'.,()\/-]+$`. The one set covers both personal and business names.
+
+      * Each `AddressLine` on the Creditor and Creditor Agent `PostalAddress` accepts the ISO 20022 `x` character set
+        only, as on `AEResidentialAddress` in the Leads API: `^[A-Za-z0-9 \/?:().,'+-]+$`. An address still has 1 to 7
+        lines of up to 70 characters.
+
+      Arabic names, field lengths and the other address fields are unchanged. LFIs already enforce these formats, so a
+      value outside them would already have been rejected by the LFI.
+
+    * Changed `Identification`, `Name` and `TradingName` on `...AEDomesticCreditorAccountProperties` from references to
+      the shared `AEIdentification`, `AEName` and `AETradingName` to inline schemas that carry the patterns. The shared
+      schemas, also used by International creditor accounts and Risk, are unchanged.
+
+    * Added `AEBankServiceInitiationRichAuthorizationRequests.AEAddress` for the Creditor and Creditor Agent
+      `PostalAddress` (`...AECreditorProperties` and `...AECreditorAgentProperties`): the Standards address with the
+      `AddressLine` pattern. The shared `AEAddress`, also used by Risk, is unchanged.
+
+    * The Debtor Account, Creditor Account, Creditor and Creditor Agent schemas are also used by each Bulk/Batch payment
+      (`AEBankServiceInitiation.AEFilePaymentInitiation`), which carries the same validation.
+
     ### v2.2.8
 
     * Changed Bulk/Batch Payments to carry the payments as a JSON array instead of an uploaded file, per OFP-001.
@@ -258,7 +302,7 @@ info:
     * Changed CreditorReference, DebtorReference, and Reference objects to reduce maximum length to 35 characters.
 
 
-  version: v2.2.8
+  version: v2.2.10
 tags:
   - name: Payments
     description: APIs that should be implemented by Financial Institutions to expose Service Initiation capability to 
@@ -1221,7 +1265,7 @@ components:
           minLength: 1
           maxLength: 140
         PostalAddress:
-          $ref: '#/components/schemas/AEAddress'
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEAddress'
       description: >-
         Properties of the Creditor Agent, which provides information on the Financial Institution that holds the
         Creditor Account.
@@ -2507,6 +2551,9 @@ components:
             id:
               description: An API specific unique identification as assigned by the LFI to identify the domestic Payment resource.
               type: string
+              minLength: 1
+              maxLength: 40
+              pattern: ^[A-Za-z0-9_-]+$
             consentId:
               description: Unique identification assigned by the TPP to identify the consent resource.
               type: string
@@ -2632,6 +2679,9 @@ components:
                 An API specific unique identification as assigned by the LFI to identify the Bulk and Batch Payment
                 resource as a whole. Each payment within it is identified by its own `paymentId`.
               type: string
+              minLength: 1
+              maxLength: 40
+              pattern: ^[A-Za-z0-9_-]+$
             consentId:
               description: Unique identification assigned by the TPP to identify the consent resource.
               type: string
@@ -2670,6 +2720,9 @@ components:
             An API specific unique identification as assigned by the LFI to identify this payment. It is used with
             `get /bulk-payments/{bulkPaymentId}/payments/{paymentId}`, not with `get /payments/{paymentId}`.
           type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
         paymentTransactionId:
           description: >
             This is an end-to-end identifier that identifies the payment on the underlying payment rail as it is sent
@@ -3351,7 +3404,8 @@ components:
     AEAccountIdType:
       type: string
       minLength: 1
-      maxLength: 40
+      maxLength: 100
+      pattern: ^[A-Za-z0-9_-]+$
       description: >-
         A unique and immutable identifier produced by the LFI to identify the account resource. This identifier has no
         meaning to the account owner.
@@ -3947,7 +4001,8 @@ components:
     AccountOpeningServiceInitiation.AEAccountIdType:
       type: string
       minLength: 1
-      maxLength: 40
+      maxLength: 100
+      pattern: ^[A-Za-z0-9_-]+$
       description: >-
         A unique and immutable identifier produced by the LFI to identify the account resource.This identifier has no
         meaning to the account owner (User 1).
@@ -5202,10 +5257,89 @@ components:
           type: string
           minLength: 1
           maxLength: 140
+          pattern: ^[A-Za-z0-9 &'.,()\/-]+$
         PostalAddress:
-          $ref: '#/components/schemas/AEAddress'
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEAddress'
       description: Party to which an amount of money is due.
       additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequests.AEAddress:
+      type: array
+      items:
+        type: object
+        properties:
+          AddressType:
+            type: string
+            enum:
+              - Billing
+              - Business
+              - Correspondence
+              - DeliveryTo
+              - MailTo
+              - POBox
+              - Postal
+              - Permanent
+              - Residential
+              - Statement
+              - Other
+          AddressLine:
+            type: array
+            items:
+              type: string
+              minLength: 1
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 \/?:().,'+-]+$
+            minItems: 1
+            maxItems: 7
+          BuildingNumber:
+            type: string
+            minLength: 1
+            maxLength: 16
+          BuildingName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          Floor:
+            type: string
+            minLength: 1
+            maxLength: 70
+          StreetName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          DistrictName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          PostBox:
+            type: string
+            minLength: 1
+            maxLength: 16
+          TownName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          CountrySubDivision:
+            anyOf:
+              - type: string
+                enum:
+                  - AbuDhabi
+                  - Ajman
+                  - Dubai
+                  - Fujairah
+                  - RasAlKhaimah
+                  - Sharjah
+                  - UmmAlQuwain
+              - type: string
+          Country:
+            type: string
+            pattern: ^[A-Z]{2}$
+        required:
+          - AddressType
+          - AddressLine
+          - Country
+        additionalProperties: false
+      minItems: 1
+      description: One-or-more addresses related to a given subject.
 
     AEBankServiceInitiationRichAuthorizationRequests.AEIdentification:
       type: string
@@ -5256,11 +5390,42 @@ components:
             - IBAN
           description: Domestic payment scheme, restricted to `IBAN`
         Identification:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEIdentification'
+          type: string
+          minLength: 1
+          pattern: ^AE[0-9]{21}$
+          description: |-
+            Identification for the account assigned by the LFI based on the Account Scheme Name.
+            This identification is known by the User account owner.
         Name:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEName'
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: The Account Holder Name is the name or names of the Account owner(s) represented at the account level
+          additionalProperties: false
         TradingName:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AETradingName'
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: |-
+            The Trading Brand Name (if applicable) for the Creditor.
+            Applicable to Payments.
+          additionalProperties: false
         Type:
           $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AECreditorAccountTypeCodes'
       description: Unambiguous identification of the account of the creditor to which a credit entry will be posted.
@@ -5280,6 +5445,7 @@ components:
         Identification:
           type: string
           minLength: 1
+          pattern: ^AE[0-9]{21}$
           description: The Identification of the Debtor Account.
         Name:
           type: object
@@ -5287,6 +5453,7 @@ components:
             en:
               type: string
               maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
             ar:
               type: string
               maxLength: 70
@@ -5918,6 +6085,9 @@ components:
       required: true
       schema:
         type: string
+        minLength: 1
+        maxLength: 40
+        pattern: ^[A-Za-z0-9_-]+$
     bulkPaymentId:
       name: bulkPaymentId
       description: The identifier for a given Bulk and Batch Payment, as assigned by the LFI
@@ -5925,6 +6095,9 @@ components:
       required: true
       schema:
         type: string
+        minLength: 1
+        maxLength: 40
+        pattern: ^[A-Za-z0-9_-]+$
     AccountId:
       name: AccountId
       in: path

@@ -61,6 +61,16 @@ info:
     **Please use the OpenAPI description document attached to the page if you reading this in Confluence** **to check
     for deprecated properties.**
 
+    ### v2.1.12
+
+    * Aligned the account identifier with the Standards `AccountId` format: `minLength: 1`, `maxLength: 100` and
+      `pattern: ^[A-Za-z0-9_-]+$`. This covers the `accountId` path parameter on every `/accounts/{accountId}/*`
+      operation, `id` on `CbuaeAccount`, and the account identifier on balances, transactions, direct debits, scheduled
+      payments, standing orders, products, beneficiaries and statements. The Hub passes the value to the TPP unchanged,
+      so it must satisfy the Standards format. The Standards limit rises from 40 to 100 characters because LFIs already
+      issue longer identifiers; the pattern is the base64url alphabet, which keeps the value safe in a URL path and in a
+      comma-separated list.
+
     ### v2.1.11
 
 
@@ -117,7 +127,7 @@ info:
     * Changed `paymentModes` to optional.
 
 
-  version: v2.1.11
+  version: v2.1.12
 servers:
   - url: https://<your-ozone-connect-server>
 tags:
@@ -218,6 +228,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
       responses:
         '200':
           description: successful operation
@@ -262,6 +275,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/page-size'
       responses:
@@ -306,6 +322,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
           example: abc-123
         - $ref: '#/components/parameters/transaction-fromBookingDateTime'
         - $ref: '#/components/parameters/transaction-toBookingDateTime'
@@ -362,6 +381,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/page-size'
       responses:
@@ -406,6 +428,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/page-size'
       responses:
@@ -450,6 +475,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/page-size'
       responses:
@@ -598,6 +626,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
           example: abc-123
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/page-size'
@@ -643,6 +674,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/page-size'
       responses:
@@ -692,6 +726,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/page-size'
       responses:
@@ -738,6 +775,9 @@ paths:
           required: true
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/page-size'
         - in: query
@@ -889,6 +929,9 @@ components:
       properties:
         id:
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
           description: Unique identifier for the account resource
         product:
           $ref: '#/components/schemas/ProductIdentifier'
@@ -2216,6 +2259,9 @@ components:
             A unique and immutable identifier produced by the financial institution to identify the account
             resource.This identifier has no meaning to the account owner (User 1).
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
         creditDebitIndicator:
           $ref: '#/components/schemas/AECreditDebitIndicator'
         balanceType:
@@ -2306,6 +2352,9 @@ components:
         accountId:
           description: A unique and immutable identifier produced by the financial institution to identify the account resource
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
         transactionId:
           description: Unique identifier for the transaction within an servicing institution.
           type: string
@@ -2819,6 +2868,9 @@ components:
             A unique and immutable identifier produced by the financial institution to identify the account
             resource.This identifier has no meaning to the account owner (User 1).
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
         directDebitId:
           description: >-
             A unique and immutable identifier used to identify the direct debit resource. This identifier has no meaning
@@ -2889,6 +2941,9 @@ components:
       properties:
         accountId:
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
           description: The account identifer for the account from which the scheduled payment is made.
         scheduledPaymentId:
           type: string
@@ -2985,6 +3040,9 @@ components:
       properties:
         accountId:
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
           description: The account identifer for the account from which the standing order is instructed.
         standingOrderId:
           type: string
@@ -3164,6 +3222,9 @@ components:
             A unique and immutable identifier produced by the financial institution to identify the account
             resource.
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
 
         # Extended Product Data Enhancement
 
@@ -3327,6 +3388,9 @@ components:
       properties:
         accountId:
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
           description: The account identifer for the account that the beneficiary is associated with.
         beneficiaryId:
           type: string
@@ -3751,6 +3815,9 @@ components:
         AccountId:
           description: "\r\nA unique and immutable identifier produced by the LFI to identify the account resource.This identifier has no meaning to the account owner."
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
         AccountSubType:
           $ref: '#/components/schemas/AEExternalAccountSubTypeCode'
         Statements:

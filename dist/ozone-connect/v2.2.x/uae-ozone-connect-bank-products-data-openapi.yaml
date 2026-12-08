@@ -49,6 +49,14 @@ info:
     **Please adhere to the deprecated flags in your implementation. Do not implement deprecated properties when**
     **implementing new functionality.**
 
+    ### v2.2.4
+
+    * Changed `post /leads` so that a lead needs at least one way to contact the customer, rather than always an
+      email address. `data.Email` is no longer required on its own: the request carries `Email`, `PhoneNumber` or
+      both, expressed as an `anyOf` of two `required` lists, and a request with neither is invalid. The LFI MUST
+      accept a lead that has a phone number and no email. The response follows the same rule, since it reflects the
+      lead as created.
+
     ### v2.2.3
 
     * Added a `504` response (`GatewayTimeoutResponse`) to every operation. An LFI MAY return `504` when it cannot
@@ -96,7 +104,7 @@ info:
       so that the same rate structure is used by both `DepositRates` and `ExpectedProfitRates`. No change to the
       properties returned.
 
-  version: v2.2.3
+  version: v2.2.4
 servers:
   - url: https://<your-ozone-connect-server>
 tags:
@@ -283,12 +291,19 @@ components:
           additionalProperties: false
           description: |
             The data for the lead request.
+
+            At least one of `Email` and `PhoneNumber` is supplied. Both may be supplied. The LFI MUST accept a lead
+            that carries either one without the other.
           required:
             - Name
-            - Email
             - EmiratesId
             - MarketingOptOut
             - ProductCategories
+          anyOf:
+            - required:
+                - Email
+            - required:
+                - PhoneNumber
           properties:
             Email:
               type: string
@@ -326,13 +341,19 @@ components:
           type: object
           description: |
             The data for the lead response.
+
+            At least one of `Email` and `PhoneNumber` MUST be returned, matching the lead as it was created.
           additionalProperties: false
           required:
             - LeadId
             - Name
-            - Email
             - EmiratesId
             - MarketingOptOut
+          anyOf:
+            - required:
+                - Email
+            - required:
+                - PhoneNumber
           properties:
             LeadId:
               type: string

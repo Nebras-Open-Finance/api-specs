@@ -1,0 +1,40 @@
+# Accepted breaking changes introduced in this version of the spec.
+#
+# Each entry is matched against oasdiff's ERR-level output. An entry is
+# considered matching if its `rule` (or any of its `rules`) matches AND any
+# of its `endpoints` matches the (method, path) of the change. Matched
+# changes are filtered out before the test asserts.
+#
+# Format:
+#   - rule: <oasdiff rule code>   # or `rules: [a, b, c]` for multiple
+#     endpoints:
+#       - method: GET
+#         path: /some/path/{Param}
+#     signedOffBy: Name - Role, Org
+#     rationale: |
+#       Free text written from the perspective of the change author,
+#       explaining what changed, why, and the impact on consumers.
+
+- rule: response-property-became-optional
+  endpoints:
+    - method: POST
+      path: /leads
+  signedOffBy: Thomas Catchpole - CTO, Nebras
+  rationale: |
+    A lead now needs at least one way to contact the customer, rather than
+    always an email address (v2.2.4). `data.Email` on `POST /leads` is no
+    longer required on its own: the request carries `Email`, `PhoneNumber` or
+    both, expressed as an `anyOf` of two `required` lists, and a request with
+    neither is invalid. The response reflects the lead as created, so it
+    follows the same rule, and `data.Email` in the 201 becomes optional. The
+    Standards change is the same (v2.2-rc2 `uae-product-openapi.yaml`).
+
+    oasdiff reports only the response side, because relaxing a request is
+    compatible for the caller, which here is the API Hub. The change that
+    matters for LFIs is on the request side, though: an LFI MUST now accept
+    a lead that has a phone number and no email, and MUST NOT fail on a
+    missing `data.Email`.
+
+    Impact on the API Hub: a 201 from the LFI may carry `data.PhoneNumber`
+    without `data.Email`. Impact on LFIs: a lead without an email must be
+    stored and followed up by phone, where before it could not arrive.

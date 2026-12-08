@@ -40,6 +40,44 @@ info:
     **Please use the OpenAPI description document attached to the page if you reading this in Confluence** **to check
     for deprecated properties.**
 
+    ### v2.2.7
+
+    * Aligned the `accountIds` items (`ConsentManager.AccountIdentifiers`) with the Standards `AccountId` format:
+      `minLength: 1`, `maxLength: 100` and `pattern: ^[A-Za-z0-9_-]+$`. The Standards limit rises from 40 to 100
+      characters because LFIs already issue longer identifiers; the pattern is the base64url alphabet, which keeps the
+      value safe in a URL path and in a comma-separated list.
+
+    ### v2.2.6
+
+    * Added format validation to the Domestic Payment PII `Initiation`, matching the Standards. In the
+      `AEBankServiceInitiationRichAuthorizationRequests` namespace:
+
+      * `Identification` on the Debtor Account (`...AEBankServiceInitiationDebtorAccountProperties`) and the Creditor
+        Account (`...AEDomesticCreditorAccountProperties`) must be a UAE IBAN: `^AE[0-9]{21}$`.
+
+      * `Name.en` on the Debtor Account, `Name.en` and `TradingName.en` on the Creditor Account, and `Name` on the
+        Creditor (`...AECreditorProperties`) accept Latin letters, digits, space and `&'.,()/-` only:
+        `^[A-Za-z0-9 &'.,()\/-]+$`. The one set covers both personal and business names.
+
+      * Each `AddressLine` on the Creditor and Creditor Agent `PostalAddress` accepts the ISO 20022 `x` character set
+        only, as on `AEResidentialAddress` in the Leads API: `^[A-Za-z0-9 \/?:().,'+-]+$`. An address still has 1 to 7
+        lines of up to 70 characters.
+
+      Arabic names, field lengths and the other address fields are unchanged. LFIs already enforce these formats, so a
+      value outside them would already have been rejected by the LFI.
+
+    * Changed `Identification`, `Name` and `TradingName` on `...AEDomesticCreditorAccountProperties` from references to
+      the shared `AEIdentification`, `AEName` and `AETradingName` to inline schemas that carry the patterns. The shared
+      schemas, also used by International creditor accounts and Risk, are unchanged.
+
+    * Added `AEBankServiceInitiationRichAuthorizationRequests.AEAddress` for the Creditor and Creditor Agent
+      `PostalAddress` (`...AECreditorProperties` and `...AECreditorAgentProperties`): the Standards address with the
+      `AddressLine` pattern. The shared `AEAddress`, also used by Risk, is unchanged. Unlike the new schema, it also
+      accepts the deprecated v1.2 address format, but a Domestic Payment PII has only ever carried the Standards
+      address, since it was introduced at v2.1, so no value is affected.
+
+    * The Debtor Account schema is also used by International Payments, which carry the same Debtor Account validation.
+
     ### v2.2.5
 
     * Changed the Bulk/Batch Payment control parameters (`AEServiceInitiationBulkBatchPaymentConsent`, at
@@ -210,7 +248,7 @@ info:
     * Changed CreditorReference, DebtorReference, and Reference objects to reduce maximum length to 35 characters.
 
     * Removed support for single future-dated payment consents that are warehoused at the LFI.
-  version: v2.2.5
+  version: v2.2.7
 servers:
   - url: https://<your-ozone-connect-server>
 tags:
@@ -595,6 +633,9 @@ components:
       minItems: 1
       items:
         type: string
+        minLength: 1
+        maxLength: 100
+        pattern: ^[A-Za-z0-9_-]+$
     ConsentManager.SupplementaryInformation:
       description: Contains additional information at the discretion of the financial institution.
       type: object
@@ -3947,6 +3988,7 @@ components:
         Identification:
           type: string
           minLength: 1
+          pattern: ^AE[0-9]{21}$
           description: The Identification of the Debtor Account.
         Name:
           type: object
@@ -3954,6 +3996,7 @@ components:
             en:
               type: string
               maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
             ar:
               type: string
               maxLength: 70
@@ -4006,7 +4049,7 @@ components:
           minLength: 1
           maxLength: 140
         PostalAddress:
-          $ref: '#/components/schemas/AEAddress'
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEAddress'
       description: >-
         Properties of the Creditor Agent, which provides information on the Financial Institution that holds the
         Creditor Account.
@@ -4018,10 +4061,89 @@ components:
           type: string
           minLength: 1
           maxLength: 140
+          pattern: ^[A-Za-z0-9 &'.,()\/-]+$
         PostalAddress:
-          $ref: '#/components/schemas/AEAddress'
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEAddress'
       description: Party to which an amount of money is due.
       additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequests.AEAddress:
+      type: array
+      items:
+        type: object
+        properties:
+          AddressType:
+            type: string
+            enum:
+              - Billing
+              - Business
+              - Correspondence
+              - DeliveryTo
+              - MailTo
+              - POBox
+              - Postal
+              - Permanent
+              - Residential
+              - Statement
+              - Other
+          AddressLine:
+            type: array
+            items:
+              type: string
+              minLength: 1
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 \/?:().,'+-]+$
+            minItems: 1
+            maxItems: 7
+          BuildingNumber:
+            type: string
+            minLength: 1
+            maxLength: 16
+          BuildingName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          Floor:
+            type: string
+            minLength: 1
+            maxLength: 70
+          StreetName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          DistrictName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          PostBox:
+            type: string
+            minLength: 1
+            maxLength: 16
+          TownName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          CountrySubDivision:
+            anyOf:
+              - type: string
+                enum:
+                  - AbuDhabi
+                  - Ajman
+                  - Dubai
+                  - Fujairah
+                  - RasAlKhaimah
+                  - Sharjah
+                  - UmmAlQuwain
+              - type: string
+          Country:
+            type: string
+            pattern: ^[A-Z]{2}$
+        required:
+          - AddressType
+          - AddressLine
+          - Country
+        additionalProperties: false
+      minItems: 1
+      description: One-or-more addresses related to a given subject.
     AEBankServiceInitiationRichAuthorizationRequests.AEDomesticCreditorAccountProperties:
       type: object
       required:
@@ -4035,11 +4157,42 @@ components:
             - IBAN
           description: Domestic payment scheme, restricted to `IBAN`
         Identification:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEIdentification'
+          type: string
+          minLength: 1
+          pattern: ^AE[0-9]{21}$
+          description: |-
+            Identification for the account assigned by the LFI based on the Account Scheme Name.
+            This identification is known by the User account owner.
         Name:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEName'
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: The Account Holder Name is the name or names of the Account owner(s) represented at the account level
+          additionalProperties: false
         TradingName:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AETradingName'
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: |-
+            The Trading Brand Name (if applicable) for the Creditor.
+            Applicable to Payments.
+          additionalProperties: false
         Type:
           $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AECreditorAccountTypeCodes'
       description: Unambiguous identification of the account of the creditor to which a credit entry will be posted.

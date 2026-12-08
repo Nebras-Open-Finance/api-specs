@@ -1376,12 +1376,19 @@ components:
           additionalProperties: false
           description: |
             The data for the lead request.
+
+            At least one of `Email` and `PhoneNumber` MUST be supplied, so that the LFI can contact the lead. Both
+            MAY be supplied.
           required:
             - Name
-            - Email
             - EmiratesId
             - MarketingOptOut
             - ProductCategories
+          anyOf:
+            - required:
+                - Email
+            - required:
+                - PhoneNumber
           properties:
             Email:
               type: string
@@ -1421,13 +1428,19 @@ components:
           type: object
           description: |
             The data for the lead response.
+
+            At least one of `Email` and `PhoneNumber` is returned, matching the lead as it was created.
           additionalProperties: false
           required:
             - LeadId
             - Name
-            - Email
             - EmiratesId
             - MarketingOptOut
+          anyOf:
+            - required:
+                - Email
+            - required:
+                - PhoneNumber
           properties:
             LeadId:
               type: string

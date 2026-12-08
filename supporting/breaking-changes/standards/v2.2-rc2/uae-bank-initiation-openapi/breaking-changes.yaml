@@ -370,3 +370,43 @@
 
     Impact: none in production. A TPP reading a single payment keeps
     receiving `OpenFinanceBilling`.
+
+- rule: request-property-pattern-added
+  endpoints:
+    - method: POST
+      path: /payments
+    - method: POST
+      path: /bulk-payments
+  signedOffBy: Thomas Catchpole - CTO, Nebras
+  rationale: |
+    Format validation is added to the Domestic Payment PII `Initiation`:
+
+    * `Identification` on the Debtor Account
+      (`...AEBankServiceInitiationDebtorAccountProperties`) and the Creditor
+      Account (`...AEDomesticCreditorAccountProperties`) must be a UAE IBAN:
+      `^AE[0-9]{21}$`.
+    * `Name.en` on the Debtor Account, `Name.en` and `TradingName.en` on the
+      Creditor Account, and `Name` on the Creditor (`...AECreditorProperties`)
+      accept Latin letters, digits, space and `&'.,()/-` only:
+      `^[A-Za-z0-9 &'.,()\/-]+$`. The one set covers both personal and business
+      names.
+    * Each `AddressLine` on the Creditor and Creditor Agent `PostalAddress`
+      accepts the ISO 20022 `x` character set only, as on `AEResidentialAddress`
+      in the Leads API: `^[A-Za-z0-9 \/?:().,'+-]+$`. These addresses now use
+      `AEBankServiceInitiationRichAuthorizationRequests.AEAddress`, the
+      Standards address with this pattern. The shared `AEAddress`, also used by
+      Risk, is unchanged.
+
+    The Debtor Account, Creditor Account, Creditor and Creditor Agent schemas
+    are shared with each Bulk/Batch payment
+    (`AEBankServiceInitiation.AEFilePaymentInitiation`), so POST /bulk-payments
+    carries the same validation.
+
+    Acceptance rationale: LFIs already enforce these formats. A value outside
+    them already fails at the LFI, so the patterns state the existing contract
+    rather than tightening it in practice.
+
+    Impact: a TPP that sends a non-UAE IBAN, or a name or address line with a
+    character outside its set, now receives a request-validation error at the
+    API Hub rather than a rejection at the LFI. Arabic names, field lengths and
+    the other address fields are unchanged.

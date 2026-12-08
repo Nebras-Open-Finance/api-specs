@@ -32,6 +32,21 @@ info:
     So, for example, `.1` indicates the first version of the Ozone Connect API description that implements the UAE
     standard version 2.0.
 
+    ### v2.1.11
+
+    * Aligned every account identifier with the Standards `AccountId` format: `minLength: 1`, `maxLength: 100` and
+      `pattern: ^[A-Za-z0-9_-]+$`. This covers the `accountIds` items the LFI patches onto a consent
+      (`ConsentManager.AccountIdentifiers`), the `accountId` path parameter on `GET /accounts/{accountId}/consents` and
+      `accountId` on `GET /payment-log`. The Standards limit rises from 40 to 100 characters because LFIs already issue
+      longer identifiers; the pattern is the base64url alphabet, which keeps the value safe in a URL path and in a
+      comma-separated list.
+    * Aligned every payment identifier with the Standards `AEPaymentId` format: `minLength: 1`, `maxLength: 40` and
+      `pattern: ^[A-Za-z0-9_-]+$`. This covers `paymentId` and `authorizationCode.paymentId` on `GET /payment-log`, the
+      `id` of the `paymentResponse` it returns, and the `id` path parameter on `PATCH /payment-log/{id}`. The
+      `paymentResponse` `id` no longer says the identifier is a UUID: it is the identifier the LFI assigned, which need
+      not be one. The Standards already limited the identifier to 40 characters, and the Hub passes the LFI's value to
+      the TPP unchanged, so it must meet the same limit. The pattern is the one the account identifier uses.
+
     ### v2.1.10
 
     * Added a character-set `pattern` (`^[A-Za-z0-9 \/?:().,'+-]+$`, the ISO 20022 / SWIFT "x" set) to the
@@ -119,7 +134,7 @@ info:
       line with changes in v2.1 Pushed Authorization Requests.
 
 
-  version: v2.1.10
+  version: v2.1.11
 tags:
   - name: consents
   - name: consent-groups
@@ -452,6 +467,9 @@ paths:
           in: path
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
           required: true
           description: Identifier for the account
         - $ref: '#/components/parameters/consentType'
@@ -605,6 +623,9 @@ paths:
                               - cbuae-file-payment
                         paymentId:
                           type: string
+                          minLength: 1
+                          maxLength: 40
+                          pattern: ^[A-Za-z0-9_-]+$
                         idempotencyKey:
                           type: string
                         paymentResponse:
@@ -615,8 +636,11 @@ paths:
                           properties:
                             id:
                               type: string
+                              minLength: 1
+                              maxLength: 40
+                              pattern: ^[A-Za-z0-9_-]+$
                               description: |
-                                A unique id for the payment in uuid-v4 format.
+                                The identifier the LFI assigned to the payment, which the TPP receives as `PaymentId`.
                             status:
                               type: string
                               description: |
@@ -648,6 +672,9 @@ paths:
                         accountId:
                           description: The account identifier
                           type: string
+                          minLength: 1
+                          maxLength: 100
+                          pattern: ^[A-Za-z0-9_-]+$
                         psuIdentifiers:
                           $ref: '#/components/schemas/psuIdentifiers'
                         interactionId:
@@ -657,6 +684,9 @@ paths:
                           properties:
                             paymentId:
                               type: string
+                              minLength: 1
+                              maxLength: 40
+                              pattern: ^[A-Za-z0-9_-]+$
                             accessTokenHash:
                               type: string
                             currentDateTime:
@@ -1281,6 +1311,9 @@ components:
       minItems: 1
       items:
         type: string
+        minLength: 1
+        maxLength: 100
+        pattern: ^[A-Za-z0-9_-]+$
 
     ConsentManager.AEAuthorizationChannel:
       description: LFI channel on which the User authorized the Consent.
@@ -6104,6 +6137,9 @@ components:
       in: path
       schema:
         type: string
+        minLength: 1
+        maxLength: 40
+        pattern: ^[A-Za-z0-9_-]+$
       required: true
       description: |
         Identifies the payment by an id

@@ -1357,18 +1357,23 @@ components:
         type: string
       example: []
     AEPaymentId:
-      description: An API specific unique identification as assigned by the LFI to identify the domestic Payment resource.
+      description: >-
+        An API specific unique identification as assigned by the LFI to identify the domestic Payment resource. It is
+        opaque and case-sensitive, and must be passed on exactly as received.
       type: string
       minLength: 1
       maxLength: 40
+      pattern: ^[A-Za-z0-9_-]+$
       example: 83b47199-90c2-4c05-9ef1-aeae68b0fc7c
     AEBulkPaymentId:
       description: >-
         An API specific unique identification as assigned by the LFI to identify the Bulk/Batch Payment resource as a
-        whole. Each payment within it is identified by its own `PaymentId`.
+        whole. Each payment within it is identified by its own `PaymentId`. It is opaque and case-sensitive, and must be
+        passed on exactly as received.
       type: string
       minLength: 1
       maxLength: 40
+      pattern: ^[A-Za-z0-9_-]+$
       example: 4f1c2a9e-7b3d-4e8a-9c61-2d5f0b7a8e13
     AECreationDateTime:
       allOf:
@@ -1896,7 +1901,7 @@ components:
           minLength: 1
           maxLength: 140
         PostalAddress:
-          $ref: '#/components/schemas/AEAddress'
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEAddress'
       description: >-
         Properties of the Creditor Agent, which provides information on the Financial Institution that holds the
         Creditor Account.
@@ -4243,10 +4248,89 @@ components:
           type: string
           minLength: 1
           maxLength: 140
+          pattern: ^[A-Za-z0-9 &'.,()\/-]+$
         PostalAddress:
-          $ref: '#/components/schemas/AEAddress'
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEAddress'
       description: Party to which an amount of money is due.
       additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequests.AEAddress:
+      type: array
+      items:
+        type: object
+        properties:
+          AddressType:
+            type: string
+            enum:
+              - Billing
+              - Business
+              - Correspondence
+              - DeliveryTo
+              - MailTo
+              - POBox
+              - Postal
+              - Permanent
+              - Residential
+              - Statement
+              - Other
+          AddressLine:
+            type: array
+            items:
+              type: string
+              minLength: 1
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 \/?:().,'+-]+$
+            minItems: 1
+            maxItems: 7
+          BuildingNumber:
+            type: string
+            minLength: 1
+            maxLength: 16
+          BuildingName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          Floor:
+            type: string
+            minLength: 1
+            maxLength: 70
+          StreetName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          DistrictName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          PostBox:
+            type: string
+            minLength: 1
+            maxLength: 16
+          TownName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          CountrySubDivision:
+            anyOf:
+              - type: string
+                enum:
+                  - AbuDhabi
+                  - Ajman
+                  - Dubai
+                  - Fujairah
+                  - RasAlKhaimah
+                  - Sharjah
+                  - UmmAlQuwain
+              - type: string
+          Country:
+            type: string
+            pattern: ^[A-Z]{2}$
+        required:
+          - AddressType
+          - AddressLine
+          - Country
+        additionalProperties: false
+      minItems: 1
+      description: One-or-more addresses related to a given subject.
 
     AEBankServiceInitiationRichAuthorizationRequests.AEIdentification:
       type: string
@@ -4297,11 +4381,42 @@ components:
             - IBAN
           description: Domestic payment scheme, restricted to `IBAN`
         Identification:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEIdentification'
+          type: string
+          minLength: 1
+          pattern: ^AE[0-9]{21}$
+          description: |-
+            Identification for the account assigned by the LFI based on the Account Scheme Name.
+            This identification is known by the User account owner.
         Name:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEName'
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: The Account Holder Name is the name or names of the Account owner(s) represented at the account level
+          additionalProperties: false
         TradingName:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AETradingName'
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: |-
+            The Trading Brand Name (if applicable) for the Creditor.
+            Applicable to Payments.
+          additionalProperties: false
         Type:
           $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AECreditorAccountTypeCodes'
       description: Unambiguous identification of the account of the creditor to which a credit entry will be posted.
@@ -4321,6 +4436,7 @@ components:
         Identification:
           type: string
           minLength: 1
+          pattern: ^AE[0-9]{21}$
           description: The Identification of the Debtor Account.
         Name:
           type: object
@@ -4328,6 +4444,7 @@ components:
             en:
               type: string
               maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
             ar:
               type: string
               maxLength: 70
@@ -5288,9 +5405,7 @@ components:
       in: path
       description: Unique identification as assigned by the LFI to uniquely identify the payment resource.
       schema:
-        type: string
-        minLength: 1
-        maxLength: 40
+        $ref: '#/components/schemas/AEPaymentId'
       required: true
       example: 83b47199-90c2-4c05-9ef1-aeae68b0fc7c
     BulkPaymentId:
@@ -5300,9 +5415,7 @@ components:
         Unique identification as assigned by the LFI to uniquely identify the Bulk/Batch Payment resource. Each payment
         within it has its own `PaymentId`.
       schema:
-        type: string
-        minLength: 1
-        maxLength: 40
+        $ref: '#/components/schemas/AEBulkPaymentId'
       required: true
       example: 4f1c2a9e-7b3d-4e8a-9c61-2d5f0b7a8e13
     ConsentId:

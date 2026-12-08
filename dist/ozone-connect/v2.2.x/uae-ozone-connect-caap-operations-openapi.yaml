@@ -32,6 +32,61 @@ info:
     standard version 2.0.
 
 
+    ### v2.2.10
+
+    * Aligned the account identifier with the Standards `AccountId` format: `minLength: 1`, `maxLength: 100` and
+      `pattern: ^[A-Za-z0-9_-]+$`. This covers the `accountId` path parameter, the `accountIds` items on the augment and
+      validate consent requests, `accountId` on the augment consent response, and `id` on `CbuaeAccount`. The Standards
+      limit rises from 40 to 100 characters because LFIs already issue longer identifiers; the pattern is the base64url
+      alphabet, which keeps the value safe in a URL path and in a comma-separated list.
+
+    ### v2.2.9
+
+    * Added format validation to the Domestic Payment PII `Initiation`, matching the Standards. In the
+      `OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests` namespace:
+
+      * `Identification` on the Debtor Account (`...AEBankServiceInitiationDebtorAccountProperties`) and the Creditor
+        Account (`...AEDomesticCreditorAccountProperties`) must be a UAE IBAN: `^AE[0-9]{21}$`.
+
+      * `Name.en` on the Debtor Account, `Name.en` and `TradingName.en` on the Creditor Account, and `Name` on the
+        Creditor (`...AECreditorProperties`) accept Latin letters, digits, space and `&'.,()/-` only:
+        `^[A-Za-z0-9 &'.,()\/-]+$`. The one set covers both personal and business names.
+
+      * Each `AddressLine` on the Creditor and Creditor Agent `PostalAddress` accepts the ISO 20022 `x` character set
+        only, as on `AEResidentialAddress` in the Leads API: `^[A-Za-z0-9 \/?:().,'+-]+$`. An address still has 1 to 7
+        lines of up to 70 characters.
+
+      Arabic names, field lengths and the other address fields are unchanged. LFIs already enforce these formats, so a
+      value outside them would already have been rejected by the LFI.
+
+    * Changed `Identification`, `Name` and `TradingName` on `...AEDomesticCreditorAccountProperties` from references to
+      the shared `AEIdentification`, `AEName` and `AETradingName` to inline schemas that carry the patterns. The shared
+      schemas, also used by International creditor accounts and Risk, are unchanged.
+
+    * Added the `AddressLine` pattern to `...AEAddress` in the same namespace, which only the Creditor and Creditor
+      Agent `PostalAddress` use.
+
+    * The Debtor Account schema is also used by International Payments, which carry the same Debtor Account validation.
+
+    ### v2.2.8
+
+    * Replaced the decoded PII on the Domestic and International Payment consent
+      (`...AEServiceInitiationDomesticOrInternationalPaymentAuthorizationDetailProperties`, at
+      `PersonalIdentifiableInformation`) with the Domestic and International Payment PII from the Standards PAR
+      operation. The v2.0 `OzoneConnectConsentEventActionAPIs.AEPaymentConsentPII` is replaced by `AEDomesticPaymentPII`
+      and `AEInternationalPaymentPII`, copied with the schemas they use into the
+      `OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests` namespace. The Standards
+      address is added there as `AEAddress`, leaving `OzoneConnectConsentEventActionAPIs.AEAddress`, which `AERisk` uses,
+      unchanged. Risk is still `OzoneConnectConsentEventActionAPIs.AERisk`.
+
+    * Changed `PersonalIdentifiableInformation` from a `oneOf` to an `anyOf`, as at PAR. The Domestic and International
+      PII have no required properties, so a decoded payload can be valid under both, which a `oneOf` would reject. The
+      encrypted `AEJWEPaymentPII` form is unchanged.
+
+    * Removed `OzoneConnectConsentEventActionAPIs.AEPaymentConsentPII` and the schemas only it used: `AECreditor`,
+      `AEAddressItem`, `AEConfirmationOfPayeeResponse` and `AECreditorExternalAccountIdentificationCode`, all in the
+      `OzoneConnectConsentEventActionAPIs` namespace.
+
     ### v2.2.7
 
     * Changed the Bulk/Batch Payment control parameters
@@ -195,7 +250,7 @@ info:
 
 
     * Added initial version for compatibility with v2.1-rc2 of standards.
-  version: v2.2.7
+  version: v2.2.10
 tags:
   - name: User Verification
     description: Operations that allow a User to be verified in the API Hub
@@ -1468,6 +1523,9 @@ components:
       required: true
       schema:
         type: string
+        minLength: 1
+        maxLength: 100
+        pattern: ^[A-Za-z0-9_-]+$
     accountIds:
       name: accountIds
       in: query
@@ -1693,6 +1751,9 @@ components:
           $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.ConsentManager.AEOpenFinanceBillingUpdateProperties'
         accountId:
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
           description: Account identifier that matches the Debtor Account set by the TPP.
     ConsentManagerAPI.softwareStatementProperties:
       type: object
@@ -2224,79 +2285,6 @@ components:
           - AddressLine
           - Country
       minItems: 1
-    OzoneConnectConsentEventActionAPIs.AEAddressItem:
-      type: array
-      items:
-        type: object
-        properties:
-          AddressType:
-            type: string
-            enum:
-              - Billing
-              - Business
-              - Correspondence
-              - DeliveryTo
-              - MailTo
-              - POBox
-              - Postal
-              - Permanent
-              - Residential
-              - Statement
-              - Other
-          AddressLine:
-            type: array
-            items:
-              type: string
-            minItems: 1
-            maxItems: 7
-          BuildingNumber:
-            type: string
-            minLength: 1
-            maxLength: 16
-          BuildingName:
-            type: string
-            minLength: 1
-            maxLength: 140
-          Floor:
-            type: string
-            minLength: 1
-            maxLength: 70
-          StreetName:
-            type: string
-            minLength: 1
-            maxLength: 140
-          DistrictName:
-            type: string
-            minLength: 1
-            maxLength: 140
-          PostBox:
-            type: string
-            minLength: 1
-            maxLength: 16
-          TownName:
-            type: string
-            minLength: 1
-            maxLength: 140
-          CountrySubDivision:
-            anyOf:
-              - type: string
-                enum:
-                  - AbuDhabi
-                  - Ajman
-                  - Dubai
-                  - Fujairah
-                  - RasAlKhaimah
-                  - Sharjah
-                  - UmmAlQuwain
-              - type: string
-          Country:
-            type: string
-            pattern: ^[A-Z]{2}$
-        required:
-          - AddressType
-          - AddressLine
-          - Country
-      minItems: 1
     OzoneConnectConsentEventActionAPIs.AEAmountAndCurrency:
       type: object
       required:
@@ -2365,13 +2353,6 @@ components:
           - ChargeBearer
           - Type
           - Amount
-    OzoneConnectConsentEventActionAPIs.AEConfirmationOfPayeeResponse:
-      type: string
-      pattern: ^.+\..+\..+$
-      description: >-
-        The JSON Web Signature returned by the Payee Confirmation operation at the Confirmation of Payee API. The value
-        must be the full JWS string, including the header and signature, without decoding to an object. If Confirmation
-        of Payee is not performed this property can be omitted
     OzoneConnectConsentEventActionAPIs.AEConsentExpirationDateTime:
       allOf:
         - $ref: '#/components/schemas/AEDateTime'
@@ -2440,74 +2421,6 @@ components:
       allOf:
         - $ref: '#/components/schemas/AEDateTime'
         - description: Date and time at which the message was created.
-    OzoneConnectConsentEventActionAPIs.AECreditor:
-      type: object
-      properties:
-        CreditorAgent:
-          type: object
-          properties:
-            SchemeName:
-              type: string
-              enum:
-                - BICFI
-                - Other
-            Identification:
-              type: string
-            Name:
-              type: string
-              minLength: 1
-              maxLength: 140
-            PostalAddress:
-              $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AEAddressItem'
-          required:
-            - SchemeName
-            - Identification
-          description: Refers to the Financial Institution.
-        Creditor:
-          type: object
-          properties:
-            Name:
-              type: string
-              minLength: 1
-              maxLength: 140
-            PostalAddress:
-              $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AEAddressItem'
-          description: Party to which an amount of money is due.
-        CreditorAccount:
-          type: object
-          properties:
-            SchemeName:
-              $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AECreditorExternalAccountIdentificationCode'
-            Identification:
-              $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AEIdentification'
-            Name:
-              $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AEName'
-            TradingName:
-              $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AETradingName'
-            Type:
-              type: string
-              enum:
-                - Individual
-                - Merchant
-                - Business
-                - Charity
-                - GovernmentBody
-                - Other
-          required:
-            - SchemeName
-            - Identification
-            - Name
-            - Type
-          description: Unambiguous identification of the account of the creditor to which a credit entry will be posted.
-        ConfirmationOfPayeeResponse:
-          $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AEConfirmationOfPayeeResponse'
-      description: Identification elements for a Creditor.
-    OzoneConnectConsentEventActionAPIs.AECreditorExternalAccountIdentificationCode:
-      type: string
-      enum:
-        - IBAN
-        - AccountNumber
-      description: Name of the identification scheme, in a coded form as published in an external list.
     OzoneConnectConsentEventActionAPIs.AECreditorIndicators:
       type: object
       properties:
@@ -3397,45 +3310,835 @@ components:
         Account and Creditor of each payment are not held on the consent: they are carried on each payment, in the
         Bulk/Batch Payment request.
       additionalProperties: false
-    OzoneConnectConsentEventActionAPIs.AEPaymentConsentPII:
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEAddress:
+      type: array
+      items:
+        type: object
+        properties:
+          AddressType:
+            type: string
+            enum:
+              - Billing
+              - Business
+              - Correspondence
+              - DeliveryTo
+              - MailTo
+              - POBox
+              - Postal
+              - Permanent
+              - Residential
+              - Statement
+              - Other
+          AddressLine:
+            type: array
+            items:
+              type: string
+              minLength: 1
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 \/?:().,'+-]+$
+            minItems: 1
+            maxItems: 7
+          BuildingNumber:
+            type: string
+            minLength: 1
+            maxLength: 16
+          BuildingName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          Floor:
+            type: string
+            minLength: 1
+            maxLength: 70
+          StreetName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          DistrictName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          PostBox:
+            type: string
+            minLength: 1
+            maxLength: 16
+          TownName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          CountrySubDivision:
+            anyOf:
+              - type: string
+                enum:
+                  - AbuDhabi
+                  - Ajman
+                  - Dubai
+                  - Fujairah
+                  - RasAlKhaimah
+                  - Sharjah
+                  - UmmAlQuwain
+              - type: string
+          Country:
+            type: string
+            pattern: ^[A-Z]{2}$
+        required:
+          - AddressType
+          - AddressLine
+          - Country
+        additionalProperties: false
+      minItems: 1
+      description: One-or-more addresses related to a given subject.
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEBankServiceInitiationDebtorAccountProperties:
+      type: object
+      required:
+        - SchemeName
+        - Identification
+      properties:
+        SchemeName:
+          type: string
+          enum:
+            - IBAN
+          description: Scheme name for the Debtor Account. The Debtor Account must be an IBAN.
+        Identification:
+          type: string
+          minLength: 1
+          pattern: ^AE[0-9]{21}$
+          description: The Identification of the Debtor Account.
+        Name:
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+            ar:
+              type: string
+              maxLength: 70
+          minProperties: 1
+          description: The Debtor Account, which can be provided in both English and Arabic. Omitted if not held by the TPP.
+          additionalProperties: false
+      description: >-
+        Details of the Debtor Account when provided at the TPP. Omitted if not available at the TPP or the User chooses
+        to select the Debtor Account at the LFI.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AECreditorAccountTypeCodes:
+      type: string
+      enum:
+        - Individual
+        - Merchant
+        - Business
+        - Charity
+        - GovernmentBody
+        - Other
+      description: >-
+        The Creditor (Payee) Type, based on an allowed list. This value is populated by TPPs to inform the User of the
+        type of Creditor being authorized, which facilitates providing information during the Consent journey.
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AECreditorAgentProperties:
+      type: object
+      required:
+        - SchemeName
+        - Identification
+      properties:
+        SchemeName:
+          type: string
+          enum:
+            - BICFI
+            - Other
+        Identification:
+          type: string
+        Name:
+          type: string
+          minLength: 1
+          maxLength: 140
+        PostalAddress:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEAddress
+      description: >-
+        Properties of the Creditor Agent, which provides information on the Financial Institution that holds the
+        Creditor Account.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AECreditorExternalAccountIdentificationCode:
+      type: string
+      enum:
+        - IBAN
+        - AccountNumber
+      description: >-
+        Name of the identification scheme, in a coded form as published in an external list. For international payments
+        TPP may use `IBAN`, but must use `AccountNumber` where a local scheme is used to identify the Creditor Account.
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AECreditorProperties:
+      type: object
+      properties:
+        Name:
+          type: string
+          minLength: 1
+          maxLength: 140
+          pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+        PostalAddress:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEAddress
+      description: Party to which an amount of money is due.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEDomesticCreditor:
+      type: object
+      required:
+        - CreditorAccount
+      properties:
+        CreditorAgent:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AECreditorAgentProperties
+        Creditor:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AECreditorProperties
+        CreditorAccount:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEDomesticCreditorAccountProperties
+        ConfirmationOfPayeeResponse:
+          type: string
+          pattern: ^.+\..+\..+$
+          description: |-
+            Response from Confirmation of Payee operation, when executed for the Creditor Account.
+
+            This is JSON Web Signature returned by the Payee Confirmation operation at the Confirmation of Payee API.
+
+            The value must be the full JWS string, including the header and signature, without decoding to an object.
+
+            If Confirmation of Payee is not performed this property can be omitted
+      description: Identification elements for a Creditor for a domestic payment instruction.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEDomesticCreditorAccountProperties:
+      type: object
+      required:
+        - SchemeName
+        - Identification
+        - Name
+      properties:
+        SchemeName:
+          type: string
+          enum:
+            - IBAN
+          description: Domestic payment scheme, restricted to `IBAN`
+        Identification:
+          type: string
+          minLength: 1
+          pattern: ^AE[0-9]{21}$
+          description: |-
+            Identification for the account assigned by the LFI based on the Account Scheme Name.
+            This identification is known by the User account owner.
+        Name:
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: The Account Holder Name is the name or names of the Account owner(s) represented at the account level
+          additionalProperties: false
+        TradingName:
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: |-
+            The Trading Brand Name (if applicable) for the Creditor.
+            Applicable to Payments.
+          additionalProperties: false
+        Type:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AECreditorAccountTypeCodes
+      description: Unambiguous identification of the account of the creditor to which a credit entry will be posted.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEDomesticPaymentPII:
       type: object
       properties:
         Initiation:
           type: object
           properties:
             DebtorAccount:
-              type: object
-              properties:
-                SchemeName:
-                  type: string
-                  enum:
-                    - IBAN
-                Identification:
-                  type: string
-                  minLength: 1
-                Name:
-                  type: object
-                  properties:
-                    en:
-                      type: string
-                      maxLength: 70
-                    ar:
-                      type: string
-                      maxLength: 70
-              required:
-                - SchemeName
-                - Identification
+              $ref: >-
+                #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEBankServiceInitiationDebtorAccountProperties
             Creditor:
               type: array
               items:
-                $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AECreditor'
+                $ref: >-
+                  #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEDomesticCreditor
               minItems: 1
+              description: List of Creditors for a domestic payment consent.
           description: >-
             The Initiation payload is sent by the initiating party to the LFI. It is used to request movement of funds
-            from the debtor account to a creditor.
+            from the Debtor Account to a Creditor for one-or-more domestic payments.
+          additionalProperties: false
         Risk:
           $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AERisk'
-      description: Elements of Personal Identifiable Information data
+      description: Elements of Personal Identifiable Information for a Domestic Payment.
+      additionalProperties: false
+      title: Domestic Payment PII Schema Object
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEIdentification:
+      type: string
+      minLength: 1
+      description: |-
+        Identification for the account assigned by the LFI based on the Account Scheme Name.
+        This identification is known by the User account owner.
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditor:
+      type: object
+      required:
+        - CreditorAccount
+      properties:
+        CreditorAgent:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorAgentProperties
+        Creditor:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorParty
+        CreditorAccount:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorAccountProperties
+      description: >-
+        Identification elements for a Creditor for an international payment instruction. Please note that Confirmation
+        of Payee is **NOT** required or expected for International Payments, as non-domestic Creditor accounts are not
+        supported.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorParty:
+      oneOf:
+        - $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalIndividualCreditor
+        - $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalOrganisationCreditor
+      discriminator:
+        propertyName: IdentityType
+        mapping:
+          Individual: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalIndividualCreditor
+          Organization: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalOrganisationCreditor
+      description: >-
+        Party to which an amount of money is due, for an international payment. The Creditor is either an Individual
+        (natural person) or an Organization, selected by the `IdentityType` discriminator.
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorName:
+      type: object
+      properties:
+        en:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: English value of the Creditor name.
+        ar:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: Arabic value of the Creditor name.
+        ls:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: Local script value of the Creditor name.
+      description: The Creditor name, represented in English (`en`), Arabic (`ar`) and/or local script (`ls`).
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorNameComponent:
+      type: object
+      properties:
+        en:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: English value of the name component.
+        ar:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: Arabic value of the name component.
+        ls:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: Local script value of the name component.
+      description: >-
+        A component of the Creditor's name (e.g. first, middle or last name), represented in English (`en`),
+        Arabic (`ar`) and/or local script (`ls`).
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalIndividualCreditor:
+      type: object
+      required:
+        - IdentityType
+      properties:
+        IdentityType:
+          type: string
+          enum:
+            - Individual
+          description: Discriminator indicating the Creditor is an individual (natural person).
+        Name:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorName
+        FirstName:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorNameComponent
+        MiddleName:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorNameComponent
+        LastName:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorNameComponent
+        RelationshipToSender:
+          type: string
+          enum:
+            - Self
+            - Spouse
+            - Parent
+            - Child
+            - Sibling
+            - Relative
+            - Friend
+            - Dependent
+            - Employer
+            - Employee
+            - Business
+            - Other
+          description: The Creditor's relationship to the sender (Debtor).
+        DateOfBirth:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: The Creditor's date of birth, in YYYY-MM-DD format.
+        Occupation:
+          type: string
+          minLength: 1
+          maxLength: 70
+          description: The Creditor's occupation. Free-text, as values are driven by varying regulator requirements.
+        Nationality:
+          type: string
+          pattern: ^[A-Z]{2}$
+          description: The Creditor's nationality, as an ISO 3166-1 alpha-2 country code.
+        Gender:
+          type: string
+          enum:
+            - Male
+            - Female
+            - Other
+          description: The Creditor's gender.
+        CountryOfBirth:
+          type: string
+          pattern: ^[A-Z]{2}$
+          description: The Creditor's country of birth, as an ISO 3166-1 alpha-2 country code.
+        SourceOfIncome:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: The Creditor's source of income.
+        SourceOfFunds:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: >-
+            The Creditor's source of funds. Free-text; populated where Enhanced Due Diligence (e.g. by a
+            correspondent bank) requires further information about the transaction.
+        MobileNumber:
+          type: string
+          pattern: ^\+[1-9]\d{1,14}$
+          description: The Creditor's mobile number, in E.164 format.
+        Email:
+          type: string
+          pattern: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$
+          description: The Creditor's email address.
+        PostalAddress:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalAddress
+        Evidence:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorEvidence
+      description: Identification elements for an individual (natural person) international Creditor.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalOrganisationCreditor:
+      type: object
+      required:
+        - IdentityType
+      properties:
+        IdentityType:
+          type: string
+          enum:
+            - Organization
+          description: Discriminator indicating the Creditor is an organisation.
+        Name:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorName
+        AnyBIC:
+          type: string
+          pattern: ^[A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?$
+          description: The organisation's Business Identifier Code (BIC), per ISO 9362.
+        LEI:
+          type: string
+          pattern: ^[A-Z0-9]{18}[0-9]{2}$
+          description: The organisation's Legal Entity Identifier (LEI), per ISO 17442.
+        Identification:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: >-
+            Other organisation identifier, used in the edge cases where neither `AnyBIC` nor `LEI` is available.
+            The identification scheme is given in `SchemeName`.
+        SchemeName:
+          type: string
+          minLength: 1
+          maxLength: 35
+          description: >-
+            Name of the identification scheme used for `Identification` (e.g. TradeLicence, TaxID, DUNS). Free-text,
+            as there is no definitive scheme list for these edge cases.
+        MobileNumber:
+          type: string
+          pattern: ^\+[1-9]\d{1,14}$
+          description: The Creditor's mobile number, in E.164 format.
+        Email:
+          type: string
+          pattern: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$
+          description: The Creditor's email address.
+        PostalAddress:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalAddress
+      description: Identification elements for an organisation international Creditor.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorEvidence:
+      type: array
+      minItems: 1
+      description: >-
+        Identity documents evidencing the Creditor's identity. Applicable to individual Creditors.
+      items:
+        type: object
+        properties:
+          Type:
+            type: string
+            enum:
+              - Passport
+              - DrivingPermit
+              - IdCard
+              - ResidencePermit
+            description: The type of identity document.
+          DocumentNumber:
+            type: string
+            minLength: 1
+            maxLength: 35
+            description: The document number.
+          PersonalNumber:
+            type: string
+            minLength: 1
+            maxLength: 35
+            description: A personal number contained in the document.
+          SerialNumber:
+            type: string
+            minLength: 1
+            maxLength: 35
+            description: A serial number contained in the document.
+          CalendarType:
+            type: string
+            enum:
+              - IslamicCalendar
+              - GregorianCalendar
+            description: The calendar used for the document's issuance and expiry dates.
+          DateOfIssuance:
+            type: string
+            format: date
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            description: The date the document was issued, in YYYY-MM-DD format.
+          DateOfExpiry:
+            type: string
+            format: date
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            description: The date the document expires, in YYYY-MM-DD format.
+          Issuer:
+            type: object
+            required:
+              - Name
+              - CountryCode
+              - Jurisdiction
+            properties:
+              Name:
+                type: string
+                minLength: 1
+                maxLength: 140
+                description: Name of the authority that issued the document.
+              CountryCode:
+                type: string
+                pattern: ^[A-Z]{2}$
+                description: Country that issued the document, as an ISO 3166-1 alpha-2 country code.
+              Jurisdiction:
+                type: string
+                minLength: 1
+                maxLength: 140
+                description: The jurisdiction under which the document was issued.
+            description: >-
+              The authority that issued the document. When the `Issuer` object is present, `Name`, `CountryCode` and
+              `Jurisdiction` are mandatory.
+            additionalProperties: false
+        additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorAgentProperties:
+      type: object
+      required:
+        - SchemeName
+        - Identification
+      properties:
+        SchemeName:
+          type: string
+          description: >
+            The identification scheme for uniquely identifying the Agent.
+
+            * BICFI: The BIC/SWIFT Code
+
+            * Other: Identifier based on non-SWIFT payment system or local market scheme.
+          enum:
+            - BICFI
+            - Other
+        Identification:
+          description: Identifier that can be the BIC/SWIFT code or target payment scheme identifier.
+          type: string
+        Name:
+          description: Name by which an agent is known and which is usually used to identify that agent.
+          type: string
+          minLength: 1
+          maxLength: 140
+        PostalAddress:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalAddress
+        Branch:
+          type: object
+          required:
+            - Identification
+          properties:
+            Identification:
+              type: string
+              minLength: 1
+              maxLength: 35
+              description: Identification of the specific branch of the financial institution.
+            Name:
+              type: string
+              minLength: 1
+              maxLength: 140
+              description: Name of the specific branch of the financial institution.
+          description: >-
+            The specific branch of the financial institution that holds the Creditor Account. When the `Branch`
+            object is present, `Identification` is mandatory.
+          additionalProperties: false
+      description: >-
+        Properties of the Creditor Agent for an international payment, which provides information on the Financial
+        Institution that holds the Creditor Account.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalAddress:
+      description: >-
+        One-or-more addresses related to an international Creditor or Creditor Agent, based on the ISO 20022
+        `PostalAddress27` definition and extended for SWIFT SR2026.
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required:
+          - AddressType
+          - AddressLine
+          - TownName
+          - Country
+        properties:
+          AddressType:
+            description: The type of address.
+            type: string
+            enum:
+              - Billing
+              - Business
+              - Correspondence
+              - DeliveryTo
+              - MailTo
+              - POBox
+              - Postal
+              - Permanent
+              - Residential
+              - Statement
+              - Other
+          Department:
+            description: Identification of a division of a large organisation or building.
+            type: string
+            minLength: 1
+            maxLength: 70
+          SubDepartment:
+            description: Identification of a sub-division of a large organisation or building.
+            type: string
+            minLength: 1
+            maxLength: 70
+          AddressLine:
+            description: >-
+              Information that locates and identifies a specific address for a transaction entry, that is presented in
+              free format text.
+            type: array
+            minItems: 1
+            maxItems: 7
+            items:
+              type: string
+              minLength: 1
+              maxLength: 70
+          BuildingNumber:
+            description: The unit, apartment, or villa number within a building or community
+            type: string
+            minLength: 1
+            maxLength: 16
+          Room:
+            description: Building room number.
+            type: string
+            minLength: 1
+            maxLength: 16
+          BuildingName:
+            description: Name of the building or house.
+            type: string
+            minLength: 1
+            maxLength: 140
+          Floor:
+            description: Floor or storey within a building.
+            type: string
+            minLength: 1
+            maxLength: 70
+          PostBox:
+            description: The P.O. Box number assigned to the recipient for mail delivery.
+            type: string
+            minLength: 1
+            maxLength: 16
+          PostCode:
+            description: Identifier consisting of a group of letters and/or numbers added to a postal address.
+            type: string
+            minLength: 1
+            maxLength: 16
+          StreetName:
+            description: The name of the street or road where the property is located.
+            type: string
+            minLength: 1
+            maxLength: 140
+          TownLocationName:
+            description: Specific location name within the town.
+            type: string
+            minLength: 1
+            maxLength: 70
+          TownName:
+            description: Name of a built-up area, such as a town or city.
+            type: string
+            minLength: 1
+            maxLength: 70
+          DistrictName:
+            description: The district, community, or neighbourhood where the property is located.
+            type: string
+            minLength: 1
+            maxLength: 140
+          CountrySubDivision:
+            description: Country subdivision, such as state or province. Where the address is in the UAE this is the
+              Emirate where the address is registered.
+            anyOf:
+              - type: string
+                enum:
+                - AbuDhabi
+                - Ajman
+                - Dubai
+                - Fujairah
+                - RasAlKhaimah
+                - Sharjah
+                - UmmAlQuwain
+              - type: string
+          Country:
+            description: The country associated with the address, represented using the ISO 3166-1 alpha-2 country code.
+            type: string
+            pattern: ^[A-Z]{2}$
+        additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditorAccountProperties:
+      type: object
+      required:
+        - SchemeName
+        - Identification
+        - Name
+      properties:
+        SchemeName:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AECreditorExternalAccountIdentificationCode
+        Identification:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEIdentification
+        Name:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEName
+        TradingName:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AETradingName
+        Type:
+          $ref: >-
+            #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AECreditorAccountTypeCodes
+        AccountType:
+          type: string
+          enum:
+            - Savings
+            - Current
+            - Checking
+            - Prepaid
+          description: >-
+            The type of the Creditor account. This is distinct from `Type`, which classifies the payee segment
+            (e.g. Individual, Merchant).
+      description: Unambiguous identification of the account of the creditor to which a credit entry will be posted.
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalPaymentPII:
+      type: object
+      properties:
+        Initiation:
+          type: object
+          properties:
+            DebtorAccount:
+              $ref: >-
+                #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEBankServiceInitiationDebtorAccountProperties
+            Creditor:
+              type: array
+              items:
+                $ref: >-
+                  #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalCreditor
+              minItems: 1
+              description: >-
+                List of Creditors for an international payment consent. Please note that the `ConfirmationOfPayee`
+                property is **excluded** from this object as Confirmation of Payee is not expected for international
+                payments.
+          description: >-
+            The Initiation payload is sent by the initiating party to the LFI. It is used to request movement of funds
+            from the Debtor Account to a Creditor for one-or-more international payments.
+          additionalProperties: false
+        Risk:
+          $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AERisk'
+      description: Elements of Personal Identifiable Information for an International Payment.
+      additionalProperties: false
+      title: International Payment PII Schema Object
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEName:
+      type: object
+      properties:
+        en:
+          type: string
+          maxLength: 70
+          description: English value of the string
+        ar:
+          type: string
+          maxLength: 70
+          description: Arabic value of the string
+      description: The Account Holder Name is the name or names of the Account owner(s) represented at the account level
+      additionalProperties: false
+    OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AETradingName:
+      type: object
+      properties:
+        en:
+          type: string
+          maxLength: 70
+          description: English value of the string
+        ar:
+          type: string
+          maxLength: 70
+          description: Arabic value of the string
+      description: |-
+        The Trading Brand Name (if applicable) for the Creditor.
+        Applicable to Payments.
+      additionalProperties: false
     OzoneConnectConsentEventActionAPIs.AEPaymentConsentResponse:
       type: object
       required:
@@ -3820,15 +4523,19 @@ components:
         CurrencyRequest:
           $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AECurrencyRequest'
         PersonalIdentifiableInformation:
-          oneOf:
+          anyOf:
+            - $ref: >-
+                #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEDomesticPaymentPII
+            - $ref: >-
+                #/components/schemas/OzoneConnectConsentEventActionAPIs.AEBankServiceInitiationRichAuthorizationRequests.AEInternationalPaymentPII
             - $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AEJWEPaymentPII'
-            - $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AEPaymentConsentPII'
           description: >-
-            Personal Identifiable Information, represented in both encoded and decoded form using a `oneOf`, to help
+            Personal Identifiable Information, represented in both encoded and decoded form using an `anyOf`, to help
             implementers readily understand both the structure and serialized form of the property.
 
             **Implementations MUST reflect the AEJWEPaymentPII Schema Object** **structure and the notes provided on
-            implementing a JWS and JWE** **The decoded form AEPaymentConsentPII is for guidance on content only**
+            implementing a JWS and JWE** **The decoded forms AEDomesticPaymentPII and AEInternationalPaymentPII are for
+            guidance on content only**
         ControlParameters:
           $ref: '#/components/schemas/OzoneConnectConsentEventActionAPIs.AEServiceInitiationConsentControlParameters'
         DebtorReference:
@@ -4493,6 +5200,9 @@ components:
       type: array
       items:
         type: string
+        minLength: 1
+        maxLength: 100
+        pattern: ^[A-Za-z0-9_-]+$
       minItems: 1
       description: >-
         An array of Account Identifier values associated with the Consent, which must be populated once consent has 
@@ -5086,6 +5796,9 @@ components:
       properties:
         id:
           type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[A-Za-z0-9_-]+$
           description: Unique identifier for the account resource
         product:
           $ref: '#/components/schemas/ProductIdentifier'

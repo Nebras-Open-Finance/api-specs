@@ -2162,10 +2162,12 @@ components:
     AccountOpeningServiceInitiation.AEAccountIdType:
       type: string
       minLength: 1
-      maxLength: 40
+      maxLength: 100
+      pattern: ^[A-Za-z0-9_-]+$
       description: >-
         A unique and immutable identifier produced by the LFI to identify the account resource. This identifier has no
         meaning to the account owner.
+        It is opaque and case-sensitive, and must be passed on exactly as received.
     AccountOpeningServiceInitiation.AEAccountOpeningCompletedStatusCode:
       type: string
       enum:
@@ -2508,7 +2510,10 @@ components:
       type: string
       minLength: 1
       maxLength: 40
-      description: An API specific unique identification as assigned by the LFI to identify the domestic Payment resource.
+      pattern: ^[A-Za-z0-9_-]+$
+      description: >-
+        An API specific unique identification as assigned by the LFI to identify the domestic Payment resource. It is
+        opaque and case-sensitive, and must be passed on exactly as received.
     UAEPaymentAPI.AEPaymentInstruction:
       type: object
       required:

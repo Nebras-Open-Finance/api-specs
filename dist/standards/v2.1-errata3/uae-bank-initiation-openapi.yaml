@@ -1211,10 +1211,13 @@ components:
         type: string
       example: []
     AEPaymentId:
-      description: An API specific unique identification as assigned by the LFI to identify the domestic Payment resource.
+      description: >-
+        An API specific unique identification as assigned by the LFI to identify the domestic Payment resource. It is
+        opaque and case-sensitive, and must be passed on exactly as received.
       type: string
       minLength: 1
       maxLength: 40
+      pattern: ^[A-Za-z0-9_-]+$
       example: 83b47199-90c2-4c05-9ef1-aeae68b0fc7c
     AECreationDateTime:
       description: >-
@@ -4280,9 +4283,7 @@ components:
       in: path
       description: Unique identification as assigned by the LFI to uniquely identify the payment resource.
       schema:
-        type: string
-        minLength: 1
-        maxLength: 40
+        $ref: '#/components/schemas/AEPaymentId'
       required: true
       example: 83b47199-90c2-4c05-9ef1-aeae68b0fc7c
     ConsentId:

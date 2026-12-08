@@ -30,6 +30,18 @@ info:
     So, for example, `v2.0.1` indicates the first version of the Ozone Connect API description that implements the UAE
     standard version 2.0.
 
+    ### v2.1.9
+
+    * Aligned the identifier of a newly opened account (`AEAccountIdType` and
+      `AccountOpeningServiceInitiation.AEAccountIdType`) with the Standards `AccountId` format: `maxLength` rises from
+      40 to 100 and `pattern: ^[A-Za-z0-9_-]+$` is added. The Standards limit rises from 40 to 100 characters because
+      LFIs already issue longer identifiers; the pattern is the base64url alphabet, which keeps the value safe in a URL
+      path and in a comma-separated list.
+    * Aligned the payment identifier with the Standards `AEPaymentId` format: `minLength: 1`, `maxLength: 40` and
+      `pattern: ^[A-Za-z0-9_-]+$`, on `data.id` in `AEPaymentIdResponse` and the `paymentId` path parameter. The
+      Standards already limited the identifier to 40 characters, and the Hub passes the LFI's value to the TPP
+      unchanged, so it must meet the same limit. The pattern is the one the account identifier uses.
+
     ### v2.1.8
 
 
@@ -110,7 +122,7 @@ info:
     * Changed CreditorReference, DebtorReference, and Reference objects to reduce maximum length to 35 characters.
 
 
-  version: v2.1.8
+  version: v2.1.9
 tags:
   - name: Payments
     description: APIs that should be implemented by Financial Institutions to expose Service Initiation capability to 
@@ -1958,6 +1970,9 @@ components:
             id:
               description: An API specific unique identification as assigned by the LFI to identify the domestic Payment resource.
               type: string
+              minLength: 1
+              maxLength: 40
+              pattern: ^[A-Za-z0-9_-]+$
             consentId:
               description: Unique identification assigned by the TPP to identify the consent resource.
               type: string
@@ -2591,7 +2606,8 @@ components:
     AEAccountIdType:
       type: string
       minLength: 1
-      maxLength: 40
+      maxLength: 100
+      pattern: ^[A-Za-z0-9_-]+$
       description: >-
         A unique and immutable identifier produced by the LFI to identify the account resource. This identifier has no
         meaning to the account owner.
@@ -3187,7 +3203,8 @@ components:
     AccountOpeningServiceInitiation.AEAccountIdType:
       type: string
       minLength: 1
-      maxLength: 40
+      maxLength: 100
+      pattern: ^[A-Za-z0-9_-]+$
       description: >-
         A unique and immutable identifier produced by the LFI to identify the account resource.This identifier has no
         meaning to the account owner (User 1).
@@ -5133,6 +5150,9 @@ components:
       required: true
       schema:
         type: string
+        minLength: 1
+        maxLength: 40
+        pattern: ^[A-Za-z0-9_-]+$
     AccountId:
       name: AccountId
       in: path

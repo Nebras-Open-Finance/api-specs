@@ -32,6 +32,54 @@ info:
     So, for example, `.1` indicates the first version of the Ozone Connect API description that implements the UAE
     standard version 2.0.
 
+    ### v2.2.8
+
+    * Aligned every account identifier with the Standards `AccountId` format: `minLength: 1`, `maxLength: 100` and
+      `pattern: ^[A-Za-z0-9_-]+$`. This covers the `accountIds` items the LFI patches onto a consent
+      (`ConsentManager.AccountIdentifiers`), the `accountId` path parameter on `GET /accounts/{accountId}/consents` and
+      `accountId` on `GET /payment-log`. The Standards limit rises from 40 to 100 characters because LFIs already issue
+      longer identifiers; the pattern is the base64url alphabet, which keeps the value safe in a URL path and in a
+      comma-separated list.
+    * Aligned every payment identifier with the Standards `AEPaymentId` format: `minLength: 1`, `maxLength: 40` and
+      `pattern: ^[A-Za-z0-9_-]+$`. This covers `paymentId` and `authorizationCode.paymentId` on `GET /payment-log`, `id`
+      in each `CbuaePaymentLogPaymentResponse` schema, and the `id` path parameter on `PATCH /payment-log/{id}`. The
+      `paymentResponse` `id` no longer says the identifier is a UUID: it is the identifier the LFI assigned, which need
+      not be one. The Standards already limited the identifier to 40 characters, and the Hub passes the LFI's value to
+      the TPP unchanged, so it must meet the same limit. The pattern is the one the account identifier uses.
+
+    ### v2.2.7
+
+    * Added format validation to the Domestic Payment PII `Initiation`, matching the Standards. In the
+      `AEBankServiceInitiationRichAuthorizationRequests` namespace:
+
+      * `Identification` on the Debtor Account (`...AEBankServiceInitiationDebtorAccountProperties`) and the Creditor
+        Account (`...AEDomesticCreditorAccountProperties`) must be a UAE IBAN: `^AE[0-9]{21}$`.
+
+      * `Name.en` on the Debtor Account, `Name.en` and `TradingName.en` on the Creditor Account, and `Name` on the
+        Creditor (`...AECreditorProperties`) accept Latin letters, digits, space and `&'.,()/-` only:
+        `^[A-Za-z0-9 &'.,()\/-]+$`. The one set covers both personal and business names.
+
+      * Each `AddressLine` on the Creditor and Creditor Agent `PostalAddress` accepts the ISO 20022 `x` character set
+        only, as on `AEResidentialAddress` in the Leads API: `^[A-Za-z0-9 \/?:().,'+-]+$`. An address still has 1 to 7
+        lines of up to 70 characters.
+
+      Arabic names, field lengths and the other address fields are unchanged. LFIs already enforce these formats, so a
+      value outside them would already have been rejected by the LFI.
+
+    * Changed `Identification`, `Name` and `TradingName` on `...AEDomesticCreditorAccountProperties` from references to
+      the shared `AEIdentification`, `AEName` and `AETradingName` to inline schemas that carry the patterns. The shared
+      schemas, also used by International creditor accounts and Risk, are unchanged.
+
+    * Added `AEBankServiceInitiationRichAuthorizationRequests.AEAddress` for the Creditor and Creditor Agent
+      `PostalAddress` (`...AECreditorProperties` and `...AECreditorAgentProperties`): the Standards address with the
+      `AddressLine` pattern. The shared `AEAddress`, also used by Risk, is unchanged. Unlike the new schema, it also
+      accepts the deprecated v1.2 address format, but a Domestic Payment PII has only ever carried the Standards
+      address, since it was introduced at v2.1, so no value is affected.
+
+    * The Debtor Account schema is also used by International Payments, and the Debtor Account, Creditor Account,
+      Creditor and Creditor Agent schemas by each Bulk/Batch payment
+      (`AEBankServiceInitiation.AEFilePaymentInitiation`), so both carry the same validation.
+
     ### v2.2.6
 
     * Changed Bulk/Batch Payments to carry the payments as a JSON array instead of an uploaded file, per OFP-001.
@@ -211,7 +259,7 @@ info:
 
     * Changed `DebtorReference` and `CreditorReferences` to implement Aani-compatible pattern.
 
-  version: v2.2.6
+  version: v2.2.8
 tags:
   - name: consents
   - name: consent-groups
@@ -582,6 +630,9 @@ paths:
           in: path
           schema:
             type: string
+            minLength: 1
+            maxLength: 100
+            pattern: ^[A-Za-z0-9_-]+$
           required: true
           description: Identifier for the account
         - $ref: '#/components/parameters/consentType'
@@ -754,6 +805,9 @@ paths:
                               - cbuae-file-payment
                         paymentId:
                           type: string
+                          minLength: 1
+                          maxLength: 40
+                          pattern: ^[A-Za-z0-9_-]+$
                         idempotencyKey:
                           type: string
                         paymentResponse:
@@ -765,6 +819,9 @@ paths:
                         accountId:
                           description: The account identifier
                           type: string
+                          minLength: 1
+                          maxLength: 100
+                          pattern: ^[A-Za-z0-9_-]+$
                         psuIdentifiers:
                           $ref: '#/components/schemas/psuIdentifiers'
                         interactionId:
@@ -774,6 +831,9 @@ paths:
                           properties:
                             paymentId:
                               type: string
+                              minLength: 1
+                              maxLength: 40
+                              pattern: ^[A-Za-z0-9_-]+$
                             accessTokenHash:
                               type: string
                             currentDateTime:
@@ -1422,6 +1482,9 @@ components:
       minItems: 1
       items:
         type: string
+        minLength: 1
+        maxLength: 100
+        pattern: ^[A-Za-z0-9_-]+$
 
     ConsentManager.AEAuthorizationChannel:
       description: LFI channel on which the User authorized the Consent.
@@ -1745,8 +1808,11 @@ components:
       properties:
         id:
           description: |
-            A unique id for the payment in uuid-v4 format.
+            The identifier the LFI assigned to the payment, which the TPP receives as `PaymentId`.
           type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
         paymentRail:
           description: >
             Identifies AANI as the rail the payment was routed to.
@@ -1791,8 +1857,11 @@ components:
       properties:
         id:
           description: |
-            A unique id for the payment in uuid-v4 format.
+            The identifier the LFI assigned to the payment, which the TPP receives as `PaymentId`.
           type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
         paymentRail:
           description: >
             Identifies AANI as the rail the payment was routed to.
@@ -1850,8 +1919,11 @@ components:
       properties:
         id:
           description: |
-            A unique id for the payment in uuid-v4 format.
+            The identifier the LFI assigned to the payment, which the TPP receives as `PaymentId`.
           type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
         paymentRail:
           description: >
             Identifies UAEFTS as the rail the payment was routed to.
@@ -1896,8 +1968,11 @@ components:
       properties:
         id:
           description: |
-            A unique id for the payment in uuid-v4 format.
+            The identifier the LFI assigned to the payment, which the TPP receives as `PaymentId`.
           type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
         paymentRail:
           description: >
             Identifies UAEFTS as the rail the payment was routed to.
@@ -1939,8 +2014,11 @@ components:
       properties:
         id:
           description: |
-            A unique id for the payment in uuid-v4 format.
+            The identifier the LFI assigned to the payment, which the TPP receives as `PaymentId`.
           type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
         paymentRail:
           description: >
             Identifies the LFI's own ledger as where the payment was settled.
@@ -1988,8 +2066,11 @@ components:
       properties:
         id:
           description: |
-            A unique id for the payment in uuid-v4 format.
+            The identifier the LFI assigned to the payment, which the TPP receives as `PaymentId`.
           type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[A-Za-z0-9_-]+$
         status:
           description: >
             The current status of the payment.
@@ -6125,6 +6206,7 @@ components:
         Identification:
           type: string
           minLength: 1
+          pattern: ^AE[0-9]{21}$
           description: The Identification of the Debtor Account.
         Name:
           type: object
@@ -6132,6 +6214,7 @@ components:
             en:
               type: string
               maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
             ar:
               type: string
               maxLength: 70
@@ -6184,7 +6267,7 @@ components:
           minLength: 1
           maxLength: 140
         PostalAddress:
-          $ref: '#/components/schemas/AEAddress'
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEAddress'
       description: >-
         Properties of the Creditor Agent, which provides information on the Financial Institution that holds the
         Creditor Account.
@@ -6196,10 +6279,89 @@ components:
           type: string
           minLength: 1
           maxLength: 140
+          pattern: ^[A-Za-z0-9 &'.,()\/-]+$
         PostalAddress:
-          $ref: '#/components/schemas/AEAddress'
+          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEAddress'
       description: Party to which an amount of money is due.
       additionalProperties: false
+    AEBankServiceInitiationRichAuthorizationRequests.AEAddress:
+      type: array
+      items:
+        type: object
+        properties:
+          AddressType:
+            type: string
+            enum:
+              - Billing
+              - Business
+              - Correspondence
+              - DeliveryTo
+              - MailTo
+              - POBox
+              - Postal
+              - Permanent
+              - Residential
+              - Statement
+              - Other
+          AddressLine:
+            type: array
+            items:
+              type: string
+              minLength: 1
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 \/?:().,'+-]+$
+            minItems: 1
+            maxItems: 7
+          BuildingNumber:
+            type: string
+            minLength: 1
+            maxLength: 16
+          BuildingName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          Floor:
+            type: string
+            minLength: 1
+            maxLength: 70
+          StreetName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          DistrictName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          PostBox:
+            type: string
+            minLength: 1
+            maxLength: 16
+          TownName:
+            type: string
+            minLength: 1
+            maxLength: 140
+          CountrySubDivision:
+            anyOf:
+              - type: string
+                enum:
+                  - AbuDhabi
+                  - Ajman
+                  - Dubai
+                  - Fujairah
+                  - RasAlKhaimah
+                  - Sharjah
+                  - UmmAlQuwain
+              - type: string
+          Country:
+            type: string
+            pattern: ^[A-Z]{2}$
+        required:
+          - AddressType
+          - AddressLine
+          - Country
+        additionalProperties: false
+      minItems: 1
+      description: One-or-more addresses related to a given subject.
     AEBankServiceInitiationRichAuthorizationRequests.AEDomesticCreditorAccountProperties:
       type: object
       required:
@@ -6213,11 +6375,42 @@ components:
             - IBAN
           description: Domestic payment scheme, restricted to `IBAN`
         Identification:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEIdentification'
+          type: string
+          minLength: 1
+          pattern: ^AE[0-9]{21}$
+          description: |-
+            Identification for the account assigned by the LFI based on the Account Scheme Name.
+            This identification is known by the User account owner.
         Name:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AEName'
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: The Account Holder Name is the name or names of the Account owner(s) represented at the account level
+          additionalProperties: false
         TradingName:
-          $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AETradingName'
+          type: object
+          properties:
+            en:
+              type: string
+              maxLength: 70
+              pattern: ^[A-Za-z0-9 &'.,()\/-]+$
+              description: English value of the string
+            ar:
+              type: string
+              maxLength: 70
+              description: Arabic value of the string
+          description: |-
+            The Trading Brand Name (if applicable) for the Creditor.
+            Applicable to Payments.
+          additionalProperties: false
         Type:
           $ref: '#/components/schemas/AEBankServiceInitiationRichAuthorizationRequests.AECreditorAccountTypeCodes'
       description: Unambiguous identification of the account of the creditor to which a credit entry will be posted.
@@ -7355,6 +7548,9 @@ components:
       in: path
       schema:
         type: string
+        minLength: 1
+        maxLength: 40
+        pattern: ^[A-Za-z0-9_-]+$
       required: true
       description: |
         Identifies the payment by an id

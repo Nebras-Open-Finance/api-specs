@@ -76,3 +76,26 @@
     rejected at the schema rather than silently accepted and misread downstream.
     Emitting `Z` or `+00:00` instead is a one-line change and is what the
     standard already asked for.
+
+- rule: response-property-became-optional
+  endpoints:
+    - method: POST
+      path: /leads
+  signedOffBy: Thomas Catchpole - CTO, Nebras
+  rationale: |
+    A lead now needs at least one way to contact the customer, rather than
+    always an email address. `Data.Email` on `POST /leads` is no longer
+    required on its own: the request carries `Email`, `PhoneNumber` or both,
+    expressed as an `anyOf` of two `required` lists, and a request with
+    neither is invalid. The response reflects the lead as created, so it
+    follows the same rule, and `Data.Email` in the 201 becomes optional.
+
+    A lead exists so that the LFI can contact the customer about a product.
+    Requiring an email specifically turned away leads where the TPP holds a
+    phone number and no email, though a phone number serves that purpose as
+    well.
+
+    Impact on TPPs: every request that was valid before is still valid, and a
+    TPP that always sends an email gets it back in the response as before.
+    Only a TPP that chooses to send a lead without an email receives a 201
+    without `Data.Email`, and it must not then expect one.
